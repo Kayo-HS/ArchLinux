@@ -39,7 +39,8 @@
     "network",
     "cpu",
     "memory",
-    "tray"
+    "tray",
+    "bluetooth"
   ],
 
   "custom/arch": {
@@ -63,7 +64,7 @@
     "format-wifi": "󰖩 {signalStrength}%",
     "format-ethernet": "󰈀 ",
     "tooltip-format": "{essid} ({signalStrength}%)",
-    "on-click": "nm-connection-editor"
+    "on-click": "nm-sidebar"
   },
 
   "pulseaudio": {
@@ -99,11 +100,12 @@
   
     "title-len": 20,
     "artist-len": 15
-}
+},
+  "bluetooth": {
+  "format": " \udb80\udcaf ",
+  "format-connected": "BT {device_alias}",
+  "format-connected-battery": "\udb80\udcaf {device_alias} {device_battery_percentage}%",
+  "on-click": "overskride"
+  }
 
-  
-
-
-
-  
 }

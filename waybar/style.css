@@ -25,7 +25,8 @@ window#waybar {
 #memory,
 #network,
 #pulseaudio,
-#tray {
+#tray,
+#bluetooth {
     border-radius: 999px;
     background-color: alpha(@color0,0.88);
     
@@ -50,7 +51,8 @@ window#waybar {
 #memory:hover,
 #network:hover,
 #pulseaudio:hover,
-#tray:hover {
+#tray:hover,
+#bluetooth:hover {
     background-color: @color4;
     color: @color2;
 }
@@ -82,7 +84,7 @@ window#waybar {
     border-color: alpha(@color6, 0.3);
 }
 
-/* Lado direito: pulseaudio → network → cpu → memory → tray */
+/* Lado direito: pulseaudio → network → cpu → memory → tray → bluetooth*/
 #pulseaudio {
     /*border-radius: 12px 0 0 12px;*/
     color: @color3;
@@ -111,6 +113,12 @@ window#waybar {
 #tray {
     border-radius: 0 12px 12px 0;
     border-left: none;
+}
+
+#bluetooth{
+    color: @color3;
+    border-left: none;
+    border-right: none;
 }
 
 #mpris {
