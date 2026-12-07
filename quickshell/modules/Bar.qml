@@ -18,6 +18,9 @@ Scope {
         PanelWindow {
             required property var modelData
 
+            id: barWindow
+            property bool networkPopupOpen: false
+
             screen: modelData
 
             anchors {
@@ -28,30 +31,17 @@ Scope {
 
             color: "#1a1b26"
             implicitHeight: 42
-
+            //Áreas de trabalho á esquerda
             WorkspaceWidget {
                 anchors {
                     left: parent.left
                     leftMargin: 15
                     verticalCenter: parent.verticalCenter
                 }
-}
-
-            // Identidade visual à esquerda
-            Text {
-                anchors {
-                    left: parent.left
-                    leftMargin: 18
-                    verticalCenter: parent.verticalCenter
-                }
-
-                text: "ARCH LINUX"
-
-                color: "#7aa2f7"
-                font.pixelSize: 13
-                font.family: "JetBrainsMono Nerd Font"
-                font.bold: true
+            NetworkingWidget {
+            id: networking
             }
+}
 
             // Relógio centralizado
             ClockWidget {
@@ -60,20 +50,73 @@ Scope {
                 time: clock.time
             }
 
-            // Identificação à direita
-            Text {
+             // Informações do sistema à direita
+            Row {
                 anchors {
                     right: parent.right
                     rightMargin: 18
                     verticalCenter: parent.verticalCenter
                 }
 
-                text: "QUICKSHELL"
+                spacing: 15
 
-                color: "#565f89"
-                font.pixelSize: 11
-                font.family: "JetBrainsMono Nerd Font"
+                // Rede
+                Item {
+                    Text {
+                        id: networkIcon
+                        text: "󰤨"
+                        color: "#7aa2f7"
+                        font.pixelSize: 14
+                        font.family: "JetBrainsMono Nerd Font"
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+
+                        onClicked: {
+                            barWindow.networkPopupOpen = !barWindow.networkPopupOpen
+                        }
+                    }
+                }
+
+                // Volume
+                Text {
+                    text: "󰕾"
+                    color: "#7aa2f7"
+                    font.pixelSize: 14
+                    font.family: "JetBrainsMono Nerd Font"
+                }
+
+                // CPU
+                Text {
+                    text: "󰻠"
+                    color: "#7aa2f7"
+                    font.pixelSize: 14
+                    font.family: "JetBrainsMono Nerd Font"
+                }
+
+                // Memória RAM
+                Text {
+                    text: "󰍛"
+                    color: "#7aa2f7"
+                    font.pixelSize: 14
+                    font.family: "JetBrainsMono Nerd Font"
+                }
+            }
+            PopupWindow {
+                id: networkPopup
+
+                anchor.window: barWindow
+
+                anchor.rect.x: barWindow.width - width - 18
+                anchor.rect.y: barWindow.height
+
+                implicitWidth: 350
+                implicitHeight: 400
+
+                visible: barWindow.networkPopupOpen
             }
         }
     }
 }
+
