@@ -12,14 +12,18 @@ Scope {
         id: clock
     }
 
+    // Um service só, compartilhado pelas barras de todas as telas
+    NetworkService {
+        id: network
+    }
+
     Variants {
         model: Quickshell.screens
 
         PanelWindow {
-            required property var modelData
-
             id: barWindow
-            property bool networkPopupOpen: false
+
+            required property var modelData
 
             screen: modelData
 
@@ -31,17 +35,15 @@ Scope {
 
             color: "#1a1b26"
             implicitHeight: 42
-            //Áreas de trabalho á esquerda
+
+            // Áreas de trabalho à esquerda
             WorkspaceWidget {
                 anchors {
                     left: parent.left
                     leftMargin: 15
                     verticalCenter: parent.verticalCenter
                 }
-            NetworkingWidget {
-            id: networking
             }
-}
 
             // Relógio centralizado
             ClockWidget {
@@ -50,7 +52,7 @@ Scope {
                 time: clock.time
             }
 
-             // Informações do sistema à direita
+            // Informações do sistema à direita
             Row {
                 anchors {
                     right: parent.right
@@ -61,22 +63,10 @@ Scope {
                 spacing: 15
 
                 // Rede
-                Item {
-                    Text {
-                        id: networkIcon
-                        text: "󰤨"
-                        color: "#7aa2f7"
-                        font.pixelSize: 14
-                        font.family: "JetBrainsMono Nerd Font"
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
+                NetworkWidget {
+                    service: network
 
-                        onClicked: {
-                            barWindow.networkPopupOpen = !barWindow.networkPopupOpen
-                        }
-                    }
+                    onClicked: networkPopup.open = !networkPopup.open
                 }
 
                 // Volume
@@ -103,20 +93,15 @@ Scope {
                     font.family: "JetBrainsMono Nerd Font"
                 }
             }
-            PopupWindow {
+
+            // Janela de redes. Fica dentro do PanelWindow porque precisa
+            // da barra (barWindow) como janela pai pra se posicionar.
+            NetworkPopup {
                 id: networkPopup
 
-                anchor.window: barWindow
-
-                anchor.rect.x: barWindow.width - width - 18
-                anchor.rect.y: barWindow.height
-
-                implicitWidth: 350
-                implicitHeight: 400
-
-                visible: barWindow.networkPopupOpen
+                service: network
+                bar: barWindow
             }
         }
     }
 }
-
