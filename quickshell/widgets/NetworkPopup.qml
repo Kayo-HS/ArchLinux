@@ -31,12 +31,12 @@ PopupWindow {
 
     // Fecha ao clicar fora. A barra entra na lista pra que clicar no ícone
     // de novo feche o popup (em vez de fechar e reabrir na mesma hora).
-    HyprlandFocusGrab {
-        windows: [root, root.bar]
-        active: root.visible
+    //HyprlandFocusGrab {
+      //  windows: [root, root.bar]
+        //active: root.visible
 
-        onCleared: root.open = false
-    }
+        //onCleared: root.open = false
+    //}
 
     Rectangle {
         anchors.fill: parent
