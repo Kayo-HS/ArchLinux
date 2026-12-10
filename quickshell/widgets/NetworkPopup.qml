@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
-
+import Quickshell.Networking
 // A janela de redes. Como é um PopupWindow, ela precisa de uma janela "pai"
 // (a barra) pra saber onde aparecer, por isso recebe a barra em "bar".
 PopupWindow {
@@ -139,7 +139,7 @@ PopupWindow {
 
                             // Ícone de sinal
                             Text {
-                                text: root.service.signalIcon(networkItem.modelData.signal)
+                                text: root.service.signalIcon(Math.round(networkItem.modelData.signalStrength * 100))
                                 color: "#7aa2f7"
                                 font.pixelSize: 14
                                 font.family: "JetBrainsMono Nerd Font"
@@ -147,10 +147,10 @@ PopupWindow {
 
                             // Nome da rede
                             Text {
-                                text: networkItem.modelData.ssid
+                                text: networkItem.modelData.name
                                 color: networkItem.modelData.active ? "#7aa2f7" : "#a9b1d6"
                                 font.pixelSize: 13
-                                font.bold: networkItem.modelData.active
+                                font.bold: networkItem.modelData.connected
                             }
                         }
 
@@ -162,7 +162,7 @@ PopupWindow {
                                 verticalCenter: parent.verticalCenter
                             }
 
-                            visible: networkItem.modelData.security !== ""
+                            visible: networkItem.modelData.security !== WifiSecurityType.Open
                             text: String.fromCodePoint(0xF033E)
                             color: "#565f89"
                             font.pixelSize: 12
@@ -178,7 +178,7 @@ PopupWindow {
 
                             onClicked: {
                                 if (!networkItem.modelData.active)
-                                    root.service.connectTo(networkItem.modelData.ssid)
+                                    root.service.connectTo(networkItem.modelData)
                             }
                         }
                     }
@@ -189,7 +189,16 @@ PopupWindow {
                     anchors.centerIn: parent
                     visible: list.count === 0
 
-                    text: root.service.wifiEnabled ? "Procurando redes..." : "Wi-Fi desligado"
+                    text: {
+                        if (!root.service.wifiEnabled)
+                            return "Wi-Fi desligado"
+
+                        if (root.service.scanning)
+                            return "Procurando redes..."
+
+                        return "Nenhuma rede encontrada"
+                    }
+
                     color: "#565f89"
                     font.pixelSize: 13
                 }
