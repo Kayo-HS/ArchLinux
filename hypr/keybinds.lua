@@ -16,7 +16,7 @@ hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
--- hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle
+--hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("google-chrome-stable"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("ytmdesktop2"))
 
