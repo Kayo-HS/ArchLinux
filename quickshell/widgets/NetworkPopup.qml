@@ -8,6 +8,7 @@ import Quickshell.Networking
 PopupWindow {
     id: root
 
+
     required property var service
     required property var bar
     property bool open: false
@@ -109,10 +110,14 @@ PopupWindow {
 
                 ListView {
                     id: list
+                    
 
                     anchors.fill: parent
                     clip: true
                     spacing: 4
+                    
+                    visible: root.service.pendingNetwork === null
+
                     model: root.service.networks
 
                     // Um "cartão" por rede, igual o Repeater das workspaces
@@ -136,7 +141,7 @@ PopupWindow {
                             }
 
                             spacing: 10
-
+                            
                             // Ícone de sinal
                             Text {
                                 text: root.service.signalIcon(Math.round(networkItem.modelData.signalStrength * 100))
@@ -163,6 +168,7 @@ PopupWindow {
                             }
 
                             visible: networkItem.modelData.security !== WifiSecurityType.Open
+                            
                             text: String.fromCodePoint(0xF033E)
                             color: "#565f89"
                             font.pixelSize: 12
@@ -187,7 +193,7 @@ PopupWindow {
                 // Mensagem quando a lista está vazia
                 Text {
                     anchors.centerIn: parent
-                    visible: list.count === 0
+                    visible: list.count === 0 && root.service.pendingNetwork === null
 
                     text: {
                         if (!root.service.wifiEnabled)
@@ -201,6 +207,161 @@ PopupWindow {
 
                     color: "#565f89"
                     font.pixelSize: 13
+                }
+
+
+
+                // Tela de autenticação
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 12
+
+                    visible: root.service.pendingNetwork !== null
+
+                    Connections {
+                        target: root.service
+
+                        function onPendingNetworkChanged() {
+                            if (root.service.pendingNetwork !== null) {
+                                Qt.callLater(function() {
+                                    passwordInput.forceActiveFocus()
+                                })
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+
+                        text: root.service.pendingNetwork
+                            ? root.service.pendingNetwork.name
+                            : ""
+
+                        color: "#7aa2f7"
+                        font.pixelSize: 14
+                        font.bold: true
+                        font.family: "JetBrainsMono Nerd Font"
+                        elide: Text.ElideRight
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+
+                        text: "Esta rede exige uma senha."
+                        color: "#565f89"
+                        font.pixelSize: 12
+                        font.family: "JetBrainsMono Nerd Font"
+                    }
+
+                    // Campo de senha
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: 38
+
+                        radius: 7
+                        color: "#24283b"
+                        border.width: passwordInput.activeFocus ? 1 : 0
+                        border.color: "#7aa2f7"
+
+                        TextInput {
+                            id: passwordInput
+
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+
+                            verticalAlignment: TextInput.AlignVCenter
+
+                            color: "#c0caf5"
+                            font.pixelSize: 12
+                            font.family: "JetBrainsMono Nerd Font"
+
+                            echoMode: TextInput.Password
+                            passwordCharacter: "●"
+
+                            clip: true
+
+                            onAccepted: {
+                                if (text.length > 0) {
+                                    root.service.submitPassword(text)
+                                    text = ""
+                                }
+                            }
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+
+                        visible: root.service.connectionError !== ""
+
+                        text: root.service.connectionError
+
+                        color: "#f7768e"
+                        font.pixelSize: 11
+                        font.family: "JetBrainsMono Nerd Font"
+                        wrapMode: Text.WordWrap
+                    }
+
+                    // Botões
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 34
+
+                            radius: 7
+                            color: "#414868"
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Cancelar"
+                                color: "#c0caf5"
+                                font.pixelSize: 12
+                                font.family: "JetBrainsMono Nerd Font"
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+
+                                onClicked: {
+                                    root.service.cancelPassword()
+                                    passwordInput.text = ""
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 34
+
+                            radius: 7
+                            color: "#7aa2f7"
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Conectar"
+                                color: "#1a1b26"
+                                font.pixelSize: 12
+                                font.bold: true
+                                font.family: "JetBrainsMono Nerd Font"
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+
+                                onClicked: {
+                                    if (passwordInput.text.length > 0) {
+                                        root.service.submitPassword(passwordInput.text)
+                                        passwordInput.text = ""
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

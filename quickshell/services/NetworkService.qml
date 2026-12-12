@@ -1,10 +1,19 @@
-
 import Quickshell
 import Quickshell.Networking
 import QtQuick
 
 QtObject {
     id: root
+
+    // Rede que o usuário selecionou para conectar
+    property var pendingNetwork: null
+
+// Controla a abertura do campo de senha
+    readonly property bool passwordDialogOpen:
+    pendingNetwork !== null
+
+// Erro de conexão
+    property string connectionError: ""
 
     // Dispositivo Wi-Fi
     property var wifiDevice: {
@@ -88,17 +97,62 @@ QtObject {
         })
     }
 
-    // Conecta a uma rede
+    // Seleciona uma rede para conexão
     function connectTo(network) {
         if (!network || network.connected)
             return
 
-        network.connect()
+        connectionError = ""
+
+        // Tenta utilizar credenciais já salvas
+        if (network.known) {
+            network.connect()
+            return
+        }
+
+        // Rede aberta: conecta diretamente
+        if (network.security === WifiSecurityType.Open) {
+            network.connect()
+            return
+        }
+
+        // Rede protegida: solicita senha
+        pendingNetwork = network
+    }
+    // Envia a senha para a rede selecionada
+    function submitPassword(password) {
+        if (!pendingNetwork || password.length === 0)
+            return
+
+        connectionError = ""
+
+        pendingNetwork.connectWithPsk(password)
+    }
+
+    // Cancela a solicitação de senha
+    function cancelPassword() {
+        pendingNetwork = null
+        connectionError = ""
     }
 
     Component.onCompleted: {
         if (wifiDevice)
             wifiDevice.scannerEnabled = true
+    }
+
+    property var networkConnections: Connections {
+    target: root.pendingNetwork
+
+    function onConnectionFailed(reason) {
+        root.connectionError = "Senha incorreta ou falha na conexão."
+        }
+    }
+
+    onActiveNetworkChanged: {
+    if (pendingNetwork && activeNetwork === pendingNetwork) {
+        pendingNetwork = null
+        connectionError = ""
+        }
     }
 }
 
