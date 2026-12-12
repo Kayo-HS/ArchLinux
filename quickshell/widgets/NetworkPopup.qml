@@ -13,6 +13,8 @@ PopupWindow {
     required property var bar
     property bool open: false
 
+    grabFocus: true
+
     anchor.window: bar
     // Canto direito, logo abaixo da barra
     anchor.rect.x: bar.width - implicitWidth - 12
