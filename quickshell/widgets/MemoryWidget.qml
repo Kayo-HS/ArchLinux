@@ -1,0 +1,42 @@
+import QtQuick
+import QtQuick.Layouts
+
+Item {
+    id: root
+
+    required property var service
+
+    // Fica vermelho quando a memória está quase cheia
+    readonly property color accent:
+        service.usage >= 85 ? "#f7768e" : "#7aa2f7"
+
+    implicitWidth: row.implicitWidth
+    implicitHeight: row.implicitHeight
+
+    RowLayout {
+        id: row
+
+        spacing: 6
+
+        Text {
+            text: String.fromCodePoint(0xF035B)
+
+            color: root.accent
+
+            font.pixelSize: 16
+            font.family: "JetBrainsMono Nerd Font"
+        }
+
+        Text {
+            Layout.minimumWidth: 32
+            horizontalAlignment: Text.AlignRight
+
+            text: root.service.usage + "%"
+
+            color: "#a9b1d6"
+
+            font.pixelSize: 13
+            font.family: "JetBrainsMono Nerd Font"
+        }
+    }
+}
