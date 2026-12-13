@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Hyprland
 import QtQuick
+import "../services"
 import QtQuick.Layouts
 import Quickshell.Networking
 // A janela de redes. Como é um PopupWindow, ela precisa de uma janela "pai"
@@ -46,9 +47,9 @@ PopupWindow {
     Rectangle {
         anchors.fill: parent
         radius: 10
-        color: "#1a1b26"
+        color: Theme.background
         border.width: 1
-        border.color: "#414868"
+        border.color: Theme.border
 
         ColumnLayout {
             anchors.fill: parent
@@ -63,7 +64,7 @@ PopupWindow {
                     Layout.fillWidth: true
 
                     text: "Wi-Fi"
-                    color: "#c0caf5"
+                    color: Theme.foreground
                     font.pixelSize: 15
                     font.bold: true
                     font.family: "JetBrainsMono Nerd Font"
@@ -75,7 +76,7 @@ PopupWindow {
                     implicitWidth: 40
                     implicitHeight: 20
                     radius: 10
-                    color: root.service.wifiEnabled ? "#7aa2f7" : "#414868"
+                    color: root.service.wifiEnabled ? Theme.accent : Theme.border
 
                     // Bolinha do toggle
                     Rectangle {
@@ -84,7 +85,7 @@ PopupWindow {
                         radius: 8
                         y: 2
                         x: root.service.wifiEnabled ? toggle.width - width - 2 : 2
-                        color: "#c0caf5"
+                        color: Theme.foreground
 
                         Behavior on x {
                             NumberAnimation { duration: 150 }
@@ -104,7 +105,7 @@ PopupWindow {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: "#414868"
+                color: Theme.border
             }
 
             // Área da lista (ocupa o resto da altura)
@@ -133,9 +134,9 @@ PopupWindow {
                         width: ListView.view.width
                         height: 40
                         radius: 7
-                        color: modelData.active || hoverArea.containsMouse ? "#24283b" : "transparent"
+                        color: modelData.active || hoverArea.containsMouse ? Theme.surface : "transparent"
                         border.width: modelData.active ? 1 : 0
-                        border.color: "#7aa2f7"
+                        border.color: Theme.accent
 
                         Row {
                             anchors {
@@ -149,7 +150,7 @@ PopupWindow {
                             // Ícone de sinal
                             Text {
                                 text: root.service.signalIcon(Math.round(networkItem.modelData.signalStrength * 100))
-                                color: "#7aa2f7"
+                                color: Theme.accent
                                 font.pixelSize: 14
                                 font.family: "JetBrainsMono Nerd Font"
                             }
@@ -157,7 +158,7 @@ PopupWindow {
                             // Nome da rede
                             Text {
                                 text: networkItem.modelData.name
-                                color: networkItem.modelData.active ? "#7aa2f7" : "#a9b1d6"
+                                color: networkItem.modelData.active ? Theme.accent : Theme.text
                                 font.pixelSize: 13
                                 font.bold: networkItem.modelData.connected
                             }
@@ -174,7 +175,7 @@ PopupWindow {
                             visible: networkItem.modelData.security !== WifiSecurityType.Open
                             
                             text: String.fromCodePoint(0xF033E)
-                            color: "#565f89"
+                            color: Theme.muted
                             font.pixelSize: 12
                             font.family: "JetBrainsMono Nerd Font"
                         }
@@ -209,7 +210,7 @@ PopupWindow {
                         return "Nenhuma rede encontrada"
                     }
 
-                    color: "#565f89"
+                    color: Theme.muted
                     font.pixelSize: 13
                 }
 
@@ -241,7 +242,7 @@ PopupWindow {
                             ? root.service.pendingNetwork.name
                             : ""
 
-                        color: "#7aa2f7"
+                        color: Theme.accent
                         font.pixelSize: 14
                         font.bold: true
                         font.family: "JetBrainsMono Nerd Font"
@@ -252,7 +253,7 @@ PopupWindow {
                         Layout.fillWidth: true
 
                         text: "Esta rede exige uma senha."
-                        color: "#565f89"
+                        color: Theme.muted
                         font.pixelSize: 12
                         font.family: "JetBrainsMono Nerd Font"
                     }
@@ -263,9 +264,9 @@ PopupWindow {
                         implicitHeight: 38
 
                         radius: 7
-                        color: "#24283b"
+                        color: Theme.surface
                         border.width: passwordInput.activeFocus ? 1 : 0
-                        border.color: "#7aa2f7"
+                        border.color: Theme.accent
 
                         TextInput {
                             id: passwordInput
@@ -276,7 +277,7 @@ PopupWindow {
 
                             verticalAlignment: TextInput.AlignVCenter
 
-                            color: "#c0caf5"
+                            color: Theme.foreground
                             font.pixelSize: 12
                             font.family: "JetBrainsMono Nerd Font"
 
@@ -300,7 +301,7 @@ PopupWindow {
 
                         text: root.service.connectionError
 
-                        color: "#f7768e"
+                        color: Theme.danger
                         font.pixelSize: 11
                         font.family: "JetBrainsMono Nerd Font"
                         wrapMode: Text.WordWrap
@@ -316,12 +317,12 @@ PopupWindow {
                             implicitHeight: 34
 
                             radius: 7
-                            color: "#414868"
+                            color: Theme.border
 
                             Text {
                                 anchors.centerIn: parent
                                 text: "Cancelar"
-                                color: "#c0caf5"
+                                color: Theme.foreground
                                 font.pixelSize: 12
                                 font.family: "JetBrainsMono Nerd Font"
                             }
@@ -342,12 +343,12 @@ PopupWindow {
                             implicitHeight: 34
 
                             radius: 7
-                            color: "#7aa2f7"
+                            color: Theme.accent
 
                             Text {
                                 anchors.centerIn: parent
                                 text: "Conectar"
-                                color: "#1a1b26"
+                                color: Theme.background
                                 font.pixelSize: 12
                                 font.bold: true
                                 font.family: "JetBrainsMono Nerd Font"

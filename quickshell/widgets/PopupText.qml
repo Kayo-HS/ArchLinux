@@ -1,7 +1,8 @@
 import QtQuick
+import "../services"
 
 Text {
-    color: "#a9b1d6"
+    color: Theme.text
     font.pixelSize: 12
     font.family: "JetBrainsMono Nerd Font"
 }

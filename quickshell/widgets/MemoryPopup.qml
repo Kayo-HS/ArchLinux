@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 import QtQuick.Layouts
 
 BarPopup {
@@ -12,7 +13,7 @@ BarPopup {
         property alias value: amount.text
 
         PopupText { id: name; Layout.fillWidth: true }
-        PopupText { id: amount; color: "#c0caf5" }
+        PopupText { id: amount; color: Theme.foreground }
     }
 
     Line { label: "RAM"; value: root.service.usage + "%" }
@@ -20,7 +21,7 @@ BarPopup {
     UsageBar {
         Layout.fillWidth: true
         value: root.service.usage / 100
-        accent: root.service.usage >= 85 ? "#f7768e" : "#7aa2f7"
+        accent: root.service.usage >= 85 ? Theme.danger : Theme.accent
     }
 
     Line { label: "Em uso"; value: root.service.usedGb.toFixed(1) + " GB" }

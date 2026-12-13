@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 import Quickshell.Hyprland
 
 Row {
@@ -20,8 +21,8 @@ Row {
 
             color: Hyprland.focusedWorkspace
                     && Hyprland.focusedWorkspace.id === workspaceNumber
-                    ? "#7aa2f7"
-                    : "#24283b"
+                    ? Theme.accent
+                    : Theme.surface
 
             Text {
                 anchors.centerIn: parent
@@ -30,8 +31,8 @@ Row {
 
                 color: Hyprland.focusedWorkspace
                         && Hyprland.focusedWorkspace.id === workspaceNumber
-                        ? "#1a1b26"
-                        : "#a9b1d6"
+                        ? Theme.background
+                        : Theme.text
 
                 font.pixelSize: 13
                 font.bold: true

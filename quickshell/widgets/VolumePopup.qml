@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 import QtQuick.Layouts
 
 BarPopup {
@@ -15,7 +16,7 @@ BarPopup {
 
         PopupText {
             text: root.service.icon
-            color: root.service.muted ? "#565f89" : "#7aa2f7"
+            color: root.service.muted ? Theme.muted : Theme.accent
             font.pixelSize: 16
         }
 
@@ -23,7 +24,7 @@ BarPopup {
         UsageBar {
             Layout.fillWidth: true
             value: root.service.volume / 100
-            accent: root.service.muted ? "#565f89" : "#7aa2f7"
+            accent: root.service.muted ? Theme.muted : Theme.accent
 
             MouseArea {
                 anchors.fill: parent
@@ -46,7 +47,7 @@ BarPopup {
 
     PopupText {
         text: "Saída de áudio"
-        color: "#565f89"
+        color: Theme.muted
     }
 
     ListView {
@@ -64,9 +65,9 @@ BarPopup {
             width: ListView.view.width
             height: 40
             radius: 7
-            color: current || hover.containsMouse ? "#24283b" : "transparent"
+            color: current || hover.containsMouse ? Theme.surface : "transparent"
             border.width: current ? 1 : 0
-            border.color: "#7aa2f7"
+            border.color: Theme.accent
 
             PopupText {
                 anchors.fill: parent
@@ -74,7 +75,7 @@ BarPopup {
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
                 text: item.modelData.description || item.modelData.name
-                color: item.current ? "#7aa2f7" : "#a9b1d6"
+                color: item.current ? Theme.accent : Theme.text
             }
 
             MouseArea {

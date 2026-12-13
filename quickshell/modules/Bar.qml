@@ -49,7 +49,7 @@ Scope {
                 right: true
             }
 
-            color: "#1a1b26"
+            color: Theme.background
             implicitHeight: 42
 
             // Abre um popup e fecha os outros (clicar de novo fecha)
@@ -89,11 +89,11 @@ Scope {
                 spacing: 15
 
                 // Bateria dos aparelhos conectados
-                BatteryWidget {
+                /*BatteryWidget {
                     anchors.verticalCenter: parent.verticalCenter
                     service: bluetooth
                     onClicked: barWindow.togglePopup(bluetoothPopup)
-                }
+                }*/
 
                 // Rede
                 NetworkWidget {

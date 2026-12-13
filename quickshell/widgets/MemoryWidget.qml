@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 import QtQuick.Layouts
 
 Item {
@@ -9,7 +10,7 @@ Item {
 
     // Fica vermelho quando a memória está quase cheia
     readonly property color accent:
-        service.usage >= 85 ? "#f7768e" : "#7aa2f7"
+        service.usage >= 85 ? Theme.danger : Theme.accent
 
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
@@ -34,7 +35,7 @@ Item {
 
             text: root.service.usage + "%"
 
-            color: "#a9b1d6"
+            color: Theme.text
 
             font.pixelSize: 13
             font.family: "JetBrainsMono Nerd Font"

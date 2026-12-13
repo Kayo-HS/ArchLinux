@@ -1,5 +1,6 @@
 import Quickshell.Bluetooth
 import QtQuick
+import "../services"
 import QtQuick.Layouts
 
 BarPopup {
@@ -20,7 +21,7 @@ BarPopup {
         visible: root.service.batteryDevices.length > 0
         implicitHeight: cards.implicitHeight + 20
         radius: 16
-        color: "#16161e"
+        color: Theme.card
 
         Flow {
             id: cards
@@ -76,9 +77,9 @@ BarPopup {
                 width: ListView.view.width
                 height: 40
                 radius: 7
-                color: modelData.connected || hover.containsMouse ? "#24283b" : "transparent"
+                color: modelData.connected || hover.containsMouse ? Theme.surface : "transparent"
                 border.width: modelData.connected ? 1 : 0
-                border.color: "#7aa2f7"
+                border.color: Theme.accent
 
                 RowLayout {
                     anchors.fill: parent
@@ -90,12 +91,12 @@ BarPopup {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         text: item.modelData.name
-                        color: item.modelData.connected ? "#7aa2f7" : "#a9b1d6"
+                        color: item.modelData.connected ? Theme.accent : Theme.text
                         font.bold: item.modelData.connected
                     }
 
                     PopupText {
-                        color: "#565f89"
+                        color: Theme.muted
                         font.pixelSize: 11
                         text: {
                             const d = item.modelData
@@ -121,7 +122,7 @@ BarPopup {
         PopupText {
             anchors.centerIn: parent
             visible: list.count === 0
-            color: "#565f89"
+            color: Theme.muted
             font.pixelSize: 13
             text: !root.service.available ? "Nenhum adaptador"
                 : !root.service.bluetoothEnabled ? "Bluetooth desligado"

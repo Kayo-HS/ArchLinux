@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 
 Item {
     id: root
@@ -17,12 +18,12 @@ Item {
         // Desligado: apagado | ligado: neutro | conectado: azul
         color: {
             if (!root.service.bluetoothEnabled)
-                return "#565f89"
+                return Theme.muted
 
             if (root.service.connected)
-                return "#7aa2f7"
+                return Theme.accent
 
-            return "#a9b1d6"
+            return Theme.text
         }
 
         font.pixelSize: 16

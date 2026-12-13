@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 
 Rectangle {
     id: root
@@ -12,9 +13,9 @@ Rectangle {
     implicitWidth: row.implicitWidth + 16
     implicitHeight: 36
     radius: height / 2
-    color: "#24283b"
+    color: Theme.surface
     border.width: 1
-    border.color: "#414868"
+    border.color: Theme.border
 
     Row {
         id: row

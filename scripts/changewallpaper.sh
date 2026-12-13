@@ -34,7 +34,7 @@ if [ "$ext_lc" = "mp4" ]; then
     pkill -x mpvpaper    2>/dev/null
     sleep 0.3
 
-    mpvpaper -o "no-audio --loop" '*' "$wall" &
+    mpvpaper -o "no-audio --loop input-ipc-server=/tmp/mpvpaper" '*' "$wall" &
 
     # Nome único por vídeo — evita o cache errado do pywal
     video_base=$(basename "${wall%.*}" | tr -cs '[:alnum:]_-' '_')

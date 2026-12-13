@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import "../services"
 import QtQuick.Layouts
 
 // Base dos popups: mesma moldura, cabeçalho e posição do NetworkPopup
@@ -31,9 +32,9 @@ PopupWindow {
     Rectangle {
         anchors.fill: parent
         radius: 10
-        color: "#1a1b26"
+        color: Theme.background
         border.width: 1
-        border.color: "#414868"
+        border.color: Theme.border
 
         ColumnLayout {
             anchors.fill: parent
@@ -46,7 +47,7 @@ PopupWindow {
                 Text {
                     Layout.fillWidth: true
                     text: root.title
-                    color: "#c0caf5"
+                    color: Theme.foreground
                     font.pixelSize: 15
                     font.bold: true
                     font.family: "JetBrainsMono Nerd Font"
@@ -58,7 +59,7 @@ PopupWindow {
                     implicitWidth: 40
                     implicitHeight: 20
                     radius: 10
-                    color: root.toggleChecked ? "#7aa2f7" : "#414868"
+                    color: root.toggleChecked ? Theme.accent : Theme.border
 
                     Rectangle {
                         width: 16
@@ -66,7 +67,7 @@ PopupWindow {
                         radius: 8
                         y: 2
                         x: root.toggleChecked ? toggle.width - width - 2 : 2
-                        color: "#c0caf5"
+                        color: Theme.foreground
 
                         Behavior on x { NumberAnimation { duration: 150 } }
                     }
@@ -82,7 +83,7 @@ PopupWindow {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: "#414868"
+                color: Theme.border
             }
 
             ColumnLayout {

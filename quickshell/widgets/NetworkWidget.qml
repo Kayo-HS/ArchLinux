@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 
 
 Item {
@@ -16,8 +17,8 @@ Item {
         text: root.service.icon
 
         color: root.service.connected
-            ? "#7aa2f7"
-            : "#565f89"
+            ? Theme.accent
+            : Theme.muted
 
         font.pixelSize: 16
         font.family: "JetBrainsMono Nerd Font"

@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 import QtQuick.Shapes
 
 // Anel aberto embaixo, com o ícone no centro e a porcentagem na abertura
@@ -9,7 +10,7 @@ Item {
     property string glyph: ""
     property real size: 56
 
-    readonly property color accent: level <= 0.2 ? "#f7768e" : "#9ece6a"
+    readonly property color accent: level <= 0.2 ? Theme.danger : Theme.success
     readonly property real stroke: size * 0.11
 
     implicitWidth: size
@@ -20,7 +21,7 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            strokeColor: "#414868"
+            strokeColor: Theme.border
             strokeWidth: root.stroke
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
@@ -56,7 +57,7 @@ Item {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -root.size * 0.05
         text: root.glyph
-        color: "#c0caf5"
+        color: Theme.foreground
         font.pixelSize: root.size * 0.34
         font.family: "JetBrainsMono Nerd Font"
     }
@@ -66,7 +67,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: -root.size * 0.05
         text: Math.round(root.level * 100)
-        color: "#c0caf5"
+        color: Theme.foreground
         font.pixelSize: Math.max(8, root.size * 0.22)
         font.bold: true
         font.family: "JetBrainsMono Nerd Font"

@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 //Rectangle permite criar um fundo para o relogio
 Rectangle {
     id: root
@@ -9,10 +10,10 @@ Rectangle {
     implicitHeight: clockText.implicitHeight + 12
 
     radius: 8
-    color: "#24283b"
+    color: Theme.surface
 
     border.width: 1
-    border.color: "#414868"
+    border.color: Theme.border
 
     Text {
         id: clockText
@@ -21,7 +22,7 @@ Rectangle {
 
         text: root.time
 
-        color: "#c0caf5"
+        color: Theme.foreground
         font.pixelSize: 15
         font.family: "JetBrainsMono Nerd Font"
         font.bold: true

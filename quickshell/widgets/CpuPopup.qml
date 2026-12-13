@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 import QtQuick.Layouts
 
 BarPopup {
@@ -8,7 +9,7 @@ BarPopup {
     implicitHeight: 130 + Math.ceil(service.cores.length / 2) * 22
 
     function accentFor(usage) {
-        return usage >= 80 ? "#f7768e" : "#7aa2f7"
+        return usage >= 80 ? Theme.danger : Theme.accent
     }
 
     RowLayout {
@@ -41,7 +42,7 @@ BarPopup {
                 PopupText {
                     Layout.minimumWidth: 24
                     text: "C" + core.index
-                    color: "#565f89"
+                    color: Theme.muted
                     font.pixelSize: 11
                 }
 

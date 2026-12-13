@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 import QtQuick.Layouts
 
 Item {
@@ -19,8 +20,8 @@ Item {
             text: root.service.icon
 
             color: root.service.muted
-                ? "#565f89"
-                : "#7aa2f7"
+                ? Theme.muted
+                : Theme.accent
 
             font.pixelSize: 16
             font.family: "JetBrainsMono Nerd Font"
@@ -34,8 +35,8 @@ Item {
             text: root.service.volume + "%"
 
             color: root.service.muted
-                ? "#565f89"
-                : "#a9b1d6"
+                ? Theme.muted
+                : Theme.text
 
             font.pixelSize: 13
             font.family: "JetBrainsMono Nerd Font"
