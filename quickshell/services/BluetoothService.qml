@@ -58,4 +58,33 @@ QtObject {
     function toggleBluetooth() {
         setBluetooth(!bluetoothEnabled)
     }
+
+    // Lista do popup: conectados primeiro, depois pareados, depois novos
+    readonly property var devices: {
+        if (!adapter)
+            return []
+
+        const rank = d => d.connected ? 0 : d.paired ? 1 : 2
+
+        return adapter.devices.values
+            .filter(d => d.paired || d.deviceName !== "")
+            .sort((a, b) => rank(a) - rank(b))
+    }
+
+    function setDiscovering(value) {
+        if (adapter && adapter.enabled)
+            adapter.discovering = value
+    }
+
+    // Clique num dispositivo: desconecta, conecta ou pareia
+    function activate(device) {
+        if (device.connected) {
+            device.disconnect()
+        } else if (device.paired) {
+            device.connect()
+        } else {
+            device.trusted = true
+            device.pair()
+        }
+    }
 }

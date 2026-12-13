@@ -9,6 +9,11 @@ Scope {
     property real totalKb: 0
     property real usedKb: 0
 
+    property real swapTotalKb: 0
+    property real swapFreeKb: 0
+    readonly property real swapTotalGb: swapTotalKb / 1024 / 1024
+    readonly property real swapUsedGb: (swapTotalKb - swapFreeKb) / 1024 / 1024
+
     // Uso de memória em % (0 a 100)
     readonly property int usage:
         totalKb > 0 ? Math.round(usedKb / totalKb * 100) : 0
@@ -45,6 +50,11 @@ Scope {
 
         // Em uso = total - disponível (o "disponível" já conta cache como livre,
         // igual o htop e o free fazem)
+        const swapTotal = content.match(/SwapTotal:\s+(\d+)/)
+        const swapFree = content.match(/SwapFree:\s+(\d+)/)
+        root.swapTotalKb = swapTotal ? Number(swapTotal[1]) : 0
+        root.swapFreeKb = swapFree ? Number(swapFree[1]) : 0
+
         root.totalKb = Number(total[1])
         root.usedKb = root.totalKb - Number(available[1])
     }

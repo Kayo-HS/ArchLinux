@@ -5,6 +5,7 @@ Item {
     id: root
 
     required property var service
+    signal clicked()
 
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
@@ -46,8 +47,15 @@ Item {
 
         cursorShape: Qt.PointingHandCursor
 
-        // Clique: muta/desmuta
-        onClicked: root.service.toggleMute()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+
+        // Esquerdo: abre o popup | direito: muta/desmuta
+        onClicked: (mouse) => {
+            if (mouse.button === Qt.RightButton)
+                root.service.toggleMute()
+            else
+                root.clicked()
+        }
 
         // Scroll: sobe/desce 5% do volume
         onWheel: (wheel) => {

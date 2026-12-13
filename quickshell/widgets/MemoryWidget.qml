@@ -5,6 +5,7 @@ Item {
     id: root
 
     required property var service
+    signal clicked()
 
     // Fica vermelho quando a memória está quase cheia
     readonly property color accent:
@@ -38,5 +39,11 @@ Item {
             font.pixelSize: 13
             font.family: "JetBrainsMono Nerd Font"
         }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.clicked()
     }
 }

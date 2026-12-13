@@ -30,6 +30,8 @@ PopupWindow {
     onVisibleChanged: {
         if (visible)
             service.rescan()
+        else
+            open = false
     }
 
     // Fecha ao clicar fora. A barra entra na lista pra que clicar no ícone

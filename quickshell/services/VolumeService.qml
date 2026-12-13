@@ -8,6 +8,16 @@ QtObject {
     // Saída de áudio padrão (alto-falante, fone...)
     readonly property var sink: Pipewire.defaultAudioSink
 
+    // Saídas de áudio disponíveis
+    readonly property var outputs:
+        Pipewire.nodes.values.filter(
+            node => node.isSink && !node.isStream && node.audio !== null
+        )
+
+    function setOutput(node) {
+        Pipewire.preferredDefaultAudioSink = node
+    }
+
     // Sem isso o PipeWire não entrega volume e mute do sink,
     // ele só passa a "acompanhar" os objetos que estão nessa lista
     property var tracker: PwObjectTracker {

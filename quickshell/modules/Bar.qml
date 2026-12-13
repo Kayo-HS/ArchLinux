@@ -17,6 +17,22 @@ Scope {
         id: network
     }
 
+    VolumeService {
+        id: volume
+    }
+
+    BluetoothService {
+        id: bluetooth
+    }
+
+    CpuService {
+        id: cpu
+    }
+
+    MemoryService {
+        id: memory
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -35,6 +51,16 @@ Scope {
 
             color: "#1a1b26"
             implicitHeight: 42
+
+            // Abre um popup e fecha os outros (clicar de novo fecha)
+            function togglePopup(popup) {
+                const wasOpen = popup.open
+
+                for (const p of [networkPopup, bluetoothPopup, volumePopup, cpuPopup, memoryPopup])
+                    p.open = false
+
+                popup.open = !wasOpen
+            }
 
             // Áreas de trabalho à esquerda
             WorkspaceWidget {
@@ -66,31 +92,27 @@ Scope {
                 NetworkWidget {
                     service: network
 
-                    onClicked: networkPopup.open = !networkPopup.open
+                    onClicked: barWindow.togglePopup(networkPopup)
                 }
 
-                // Volume
-                Text {
-                    text: "󰕾"
-                    color: "#7aa2f7"
-                    font.pixelSize: 14
-                    font.family: "JetBrainsMono Nerd Font"
+                BluetoothWidget {
+                    service: bluetooth
+                    onClicked: barWindow.togglePopup(bluetoothPopup)
                 }
 
-                // CPU
-                Text {
-                    text: "󰻠"
-                    color: "#7aa2f7"
-                    font.pixelSize: 14
-                    font.family: "JetBrainsMono Nerd Font"
+                VolumeWidget {
+                    service: volume
+                    onClicked: barWindow.togglePopup(volumePopup)
                 }
 
-                // Memória RAM
-                Text {
-                    text: "󰍛"
-                    color: "#7aa2f7"
-                    font.pixelSize: 14
-                    font.family: "JetBrainsMono Nerd Font"
+                CpuWidget {
+                    service: cpu
+                    onClicked: barWindow.togglePopup(cpuPopup)
+                }
+
+                MemoryWidget {
+                    service: memory
+                    onClicked: barWindow.togglePopup(memoryPopup)
                 }
             }
 
@@ -100,6 +122,30 @@ Scope {
                 id: networkPopup
 
                 service: network
+                bar: barWindow
+            }
+
+            BluetoothPopup {
+                id: bluetoothPopup
+                service: bluetooth
+                bar: barWindow
+            }
+
+            VolumePopup {
+                id: volumePopup
+                service: volume
+                bar: barWindow
+            }
+
+            CpuPopup {
+                id: cpuPopup
+                service: cpu
+                bar: barWindow
+            }
+
+            MemoryPopup {
+                id: memoryPopup
+                service: memory
                 bar: barWindow
             }
         }
