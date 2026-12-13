@@ -36,7 +36,7 @@ Item {
 
             color: root.service.muted
                 ? Theme.muted
-                : Theme.text
+                : Theme.accent
 
             font.pixelSize: 16
             font.family: "JetBrainsMono Nerd Font"

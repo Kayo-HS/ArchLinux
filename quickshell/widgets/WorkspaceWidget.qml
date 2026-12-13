@@ -5,7 +5,7 @@ import Quickshell.Hyprland
 Row {
     id: root
 
-    spacing: 6
+    spacing: 10
 
     function japaneseNumber(value){
         const numbers = {
@@ -42,9 +42,9 @@ Row {
                         )
                     )
 
-            width: 30
-            height: 28
-            radius: 7
+            width: 50
+            height: 30
+            radius: 99
 
             color: Hyprland.focusedWorkspace
                 && Hyprland.focusedWorkspace.id === workspaceNumber
@@ -61,7 +61,7 @@ Row {
                     ? Theme.background
                     : Theme.text
 
-                font.pixelSize: 15
+                font.pixelSize: 20
                 font.bold: true
             }
 

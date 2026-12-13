@@ -35,7 +35,7 @@ Item {
 
             text: root.service.usage + "%"
 
-            color: Theme.text
+            color: Theme.accent
 
             font.pixelSize: 16
             font.family: "JetBrainsMono Nerd Font"
