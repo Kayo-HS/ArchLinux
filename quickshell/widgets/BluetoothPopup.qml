@@ -15,6 +15,49 @@ BarPopup {
     readonly property bool shouldScan: visible && service.bluetoothEnabled
     onShouldScanChanged: service.setDiscovering(shouldScan)
 
+    Rectangle {
+        Layout.fillWidth: true
+        visible: root.service.batteryDevices.length > 0
+        implicitHeight: cards.implicitHeight + 20
+        radius: 16
+        color: "#16161e"
+
+        Flow {
+            id: cards
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 16, root.service.batteryDevices.length * 72 - 4)
+            spacing: 4
+
+            Repeater {
+                model: root.service.batteryDevices
+
+                delegate: Column {
+                    id: card
+                    required property var modelData
+
+                    width: 68
+                    spacing: 6
+
+                    BatteryRing {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        level: card.modelData.battery
+                        glyph: root.service.glyphFor(card.modelData)
+                    }
+
+                    PopupText {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: card.modelData.name
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+    }
+
     Item {
         Layout.fillWidth: true
         Layout.fillHeight: true

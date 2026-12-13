@@ -88,6 +88,13 @@ Scope {
 
                 spacing: 15
 
+                // Bateria dos aparelhos conectados
+                BatteryWidget {
+                    anchors.verticalCenter: parent.verticalCenter
+                    service: bluetooth
+                    onClicked: barWindow.togglePopup(bluetoothPopup)
+                }
+
                 // Rede
                 NetworkWidget {
                     service: network
