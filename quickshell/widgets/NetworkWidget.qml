@@ -11,6 +11,7 @@ Item {
     implicitWidth: icon.implicitWidth
     implicitHeight: icon.implicitHeight
 
+
     Text {
         id: icon
 
@@ -20,9 +21,13 @@ Item {
             ? Theme.accent
             : Theme.muted
 
-        font.pixelSize: 16
+        font.pixelSize: 30
         font.family: "JetBrainsMono Nerd Font"
+
+        
     }
+
+
 
     MouseArea {
         anchors.fill: parent

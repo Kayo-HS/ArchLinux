@@ -26,7 +26,7 @@ Item {
             return Theme.text
         }
 
-        font.pixelSize: 16
+        font.pixelSize: 30
         font.family: "JetBrainsMono Nerd Font"
     }
 

@@ -23,7 +23,7 @@ Item {
                 ? Theme.muted
                 : Theme.accent
 
-            font.pixelSize: 16
+            font.pixelSize: 30
             font.family: "JetBrainsMono Nerd Font"
         }
 
@@ -38,7 +38,7 @@ Item {
                 ? Theme.muted
                 : Theme.text
 
-            font.pixelSize: 13
+            font.pixelSize: 16
             font.family: "JetBrainsMono Nerd Font"
         }
     }

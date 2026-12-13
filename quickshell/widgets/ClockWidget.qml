@@ -6,10 +6,10 @@ Rectangle {
 
     required property string time
     //implicitWidth e implicitHeight: calculam o tamanho preferencial com base no texto
-    implicitWidth: clockText.implicitWidth + 24
-    implicitHeight: clockText.implicitHeight + 12
+    implicitWidth: clockText.implicitWidth + 36
+    implicitHeight: clockText.implicitHeight + 18
 
-    radius: 8
+    radius: 99
     color: Theme.surface
 
     border.width: 1
@@ -23,7 +23,8 @@ Rectangle {
         text: root.time
 
         color: Theme.foreground
-        font.pixelSize: 15
+
+        font.pixelSize: 25
         font.family: "JetBrainsMono Nerd Font"
         font.bold: true
     }

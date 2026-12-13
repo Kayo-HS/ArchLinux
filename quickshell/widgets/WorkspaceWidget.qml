@@ -7,34 +7,61 @@ Row {
 
     spacing: 6
 
+    function japaneseNumber(value){
+        const numbers = {
+            1: "一",
+            2: "二",
+            3: "三",
+            4: "四",
+            5: "五",
+            6: "六",
+            7: "七",
+            8: "八",
+            9: "九",
+            10: "十"
+        }
+        return numbers[value] ?? value.toString()
+    }
+
     Repeater {
-        model: 5
+        model: Hyprland.workspaces
 
         delegate: Rectangle {
-            required property int index
+            required property var modelData
 
-            property int workspaceNumber: index + 1
+            property int workspaceNumber: modelData.id
+
+            // Exibe somente workspaces ocupados
+            // ou o workspace atualmente ativo.
+            visible: workspaceNumber > 0
+                    && (
+                        modelData.toplevels.values.length > 0
+                        || (
+                            Hyprland.focusedWorkspace
+                            && Hyprland.focusedWorkspace.id === workspaceNumber
+                        )
+                    )
 
             width: 30
             height: 28
             radius: 7
 
             color: Hyprland.focusedWorkspace
-                    && Hyprland.focusedWorkspace.id === workspaceNumber
-                    ? Theme.accent
-                    : Theme.surface
+                && Hyprland.focusedWorkspace.id === workspaceNumber
+                ? Theme.accent
+                : Theme.surface
 
             Text {
                 anchors.centerIn: parent
 
-                text: workspaceNumber
+                text: root.japaneseNumber(workspaceNumber)
 
                 color: Hyprland.focusedWorkspace
-                        && Hyprland.focusedWorkspace.id === workspaceNumber
-                        ? Theme.background
-                        : Theme.text
+                    && Hyprland.focusedWorkspace.id === workspaceNumber
+                    ? Theme.background
+                    : Theme.text
 
-                font.pixelSize: 13
+                font.pixelSize: 15
                 font.bold: true
             }
 
@@ -48,5 +75,5 @@ Row {
                 }
             }
         }
-    }   
+    }
 }

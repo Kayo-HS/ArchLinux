@@ -25,7 +25,7 @@ Item {
 
             color: root.accent
 
-            font.pixelSize: 16
+            font.pixelSize: 30
             font.family: "JetBrainsMono Nerd Font"
         }
 
@@ -37,7 +37,7 @@ Item {
 
             color: Theme.text
 
-            font.pixelSize: 13
+            font.pixelSize: 16
             font.family: "JetBrainsMono Nerd Font"
         }
     }

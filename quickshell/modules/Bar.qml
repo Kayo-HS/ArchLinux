@@ -49,8 +49,8 @@ Scope {
                 right: true
             }
 
-            color: Theme.background
-            implicitHeight: 42
+            color: "transparent"
+            implicitHeight: 64
 
             // Abre um popup e fecha os outros (clicar de novo fecha)
             function togglePopup(popup) {
@@ -61,33 +61,169 @@ Scope {
 
                 popup.open = !wasOpen
             }
-
+            //===========================================
             // Áreas de trabalho à esquerda
-            WorkspaceWidget {
+            //===========================================
+            Rectangle {
+                id: leftIsland
+
                 anchors {
                     left: parent.left
-                    leftMargin: 15
-                    verticalCenter: parent.verticalCenter
+                    top: parent.top
+                    leftMargin: 18
+                    topMargin: 8
+                }
+
+                width: leftContent.implicitWidth + 28
+                height: 48
+
+                radius: 30
+                color: Theme.background
+
+                Row {
+                    id: leftContent
+
+                    anchors.centerIn: parent
+                    spacing: 10
+
+                    WorkspaceWidget {
+                    }
                 }
             }
 
+            //====================================
             // Relógio centralizado
-            ClockWidget {
-                anchors.centerIn: parent
+            //====================================
 
-                time: clock.time
-            }
+                ClockWidget {
+                    id: centerContent
+                    anchors {
+                            horizontalCenter: parent.horizontalCenter
+                            top: parent.top
+                            topMargin: 6
+                        }
 
+                        time: clock.time
+                    }
+
+
+            //==========================================
             // Informações do sistema à direita
-            Row {
+            //==========================================
+
+
+
+
+            Item {
+                id: rightIsland
+
                 anchors {
                     right: parent.right
+                    top: parent.top
                     rightMargin: 18
-                    verticalCenter: parent.verticalCenter
+                    topMargin: 8
                 }
 
-                spacing: 15
+                width: rightContent.implicitWidth
+                height: rightContent.implicitHeight
 
+                Row {
+                    id: rightContent
+
+                    anchors.centerIn: parent
+                    spacing: 15
+
+                    // Bluetooth
+                    Rectangle {
+                        width: bluetoothWidget.implicitWidth + 40
+                        height: 35
+                        radius: 30
+                        color: "#151729"
+
+                        BluetoothWidget {
+                            id: bluetoothWidget
+                            anchors.centerIn: parent
+
+                            service: bluetooth
+                            onClicked: barWindow.togglePopup(bluetoothPopup)
+                        }
+                    }
+
+                    // Rede
+                    Rectangle {
+                        width: networkWidget.implicitWidth + 40
+                        height: 35
+                        radius: 30
+                        color: "#151729"
+
+                        NetworkWidget {
+                            id: networkWidget
+                            anchors.centerIn: parent
+
+                            service: network
+                            onClicked: barWindow.togglePopup(networkPopup)
+                        }
+                    }
+
+                    // Volume
+                    Rectangle {
+                        width: volumeWidget.implicitWidth + 40
+                        height: 35
+                        radius: 30
+                        color: "#151729"
+
+                        VolumeWidget {
+                            id: volumeWidget
+                            anchors.centerIn: parent
+
+                            service: volume
+                            onClicked: barWindow.togglePopup(volumePopup)
+                        }
+                    }
+
+                    
+
+                    // CPU
+                    Rectangle {
+                        width: cpuWidget.implicitWidth + 40
+                        height: 35
+                        radius: 30
+                        color: "#151729"
+
+                        CpuWidget {
+                            id: cpuWidget
+                            anchors.centerIn: parent
+
+                            service: cpu
+                            onClicked: barWindow.togglePopup(cpuPopup)
+                        }
+                    }
+
+                    // Memória
+                    Rectangle {
+                        width: memoryWidget.implicitWidth + 40
+                        height: 35
+                        radius: 30
+                        color: "#151729"
+
+                        MemoryWidget {
+                            id: memoryWidget
+                            anchors.centerIn: parent
+
+                            service: memory
+                            onClicked: barWindow.togglePopup(memoryPopup)
+                        }
+                    }
+
+                    
+                }
+            }
+
+
+
+
+
+                //Essa bateria fica do lado de fora do popup bluetooth
                 // Bateria dos aparelhos conectados
                 /*BatteryWidget {
                     anchors.verticalCenter: parent.verticalCenter
@@ -95,36 +231,16 @@ Scope {
                     onClicked: barWindow.togglePopup(bluetoothPopup)
                 }*/
 
-                // Rede
-                NetworkWidget {
-                    service: network
 
-                    onClicked: barWindow.togglePopup(networkPopup)
-                }
 
-                BluetoothWidget {
-                    service: bluetooth
-                    onClicked: barWindow.togglePopup(bluetoothPopup)
-                }
-
-                VolumeWidget {
-                    service: volume
-                    onClicked: barWindow.togglePopup(volumePopup)
-                }
-
-                CpuWidget {
-                    service: cpu
-                    onClicked: barWindow.togglePopup(cpuPopup)
-                }
-
-                MemoryWidget {
-                    service: memory
-                    onClicked: barWindow.togglePopup(memoryPopup)
-                }
-            }
 
             // Janela de redes. Fica dentro do PanelWindow porque precisa
             // da barra (barWindow) como janela pai pra se posicionar.
+
+            //=================================
+            //POPUS
+            //===================================
+
             NetworkPopup {
                 id: networkPopup
 
