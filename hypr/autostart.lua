@@ -5,10 +5,10 @@
 -- See https://wiki.hypr.land/configuring/core/autostart/
 -- Equivalente ao exec-once: roda só quando o Hyprland inicia
 hl.on("hyprland.start", function()
-    hl.exec_cmd("swww-daemon")
+    --hl.exec_cmd("swww-daemon")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("~/.config/archrice/scripts/autostart.sh")
-    hl.exec_cmd("~/.config/archrice/scripts/wal-reload.sh")
+    --hl.exec_cmd("~/.config/archrice/scripts/wal-reload.sh")
 end)
 
 

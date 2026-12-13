@@ -22,7 +22,7 @@ Rectangle {
 
         text: root.time
 
-        color: Theme.foreground
+        color: Theme.accent
 
         font.pixelSize: 25
         font.family: "JetBrainsMono Nerd Font"

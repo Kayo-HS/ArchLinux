@@ -23,7 +23,7 @@ Item {
             if (root.service.connected)
                 return Theme.accent
 
-            return Theme.text
+            return Theme.accent
         }
 
         font.pixelSize: 30

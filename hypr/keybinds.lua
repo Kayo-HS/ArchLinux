@@ -23,7 +23,7 @@ hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("ytmdesktop2"))
 hl.bind(mainMod .. " + X",         hl.dsp.exec_cmd("code"))
 hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("waypaper"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/archrice/scripts/random_wallpaper.sh"))
-hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd("pkill waybar || waybar -c ~/.config/archrice/waybar/config -s ~/.config/archrice/waybar/style.css"))
+--hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd("pkill waybar || waybar -c ~/.config/archrice/waybar/config -s ~/.config/archrice/waybar/style.css"))
 
 -- Tira print com o hyprshot e move diretamente para o clipboard
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
