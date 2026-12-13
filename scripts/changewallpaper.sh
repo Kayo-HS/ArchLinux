@@ -1,12 +1,77 @@
 #!/bin/bash
+#  Uso:
+#    changewallpaper.sh            → sorteia um wallpaper
+#    changewallpaper.sh ARQUIVO    → aplica o arquivo
+#    changewallpaper.sh --cores    → só regera as cores do wallpaper atual
+#    changewallpaper.sh --cores ARQUIVO → cores de um wallpaper já aplicado
+#                                         (usado pela interface gráfica)
+#
+#  A barra (Theme.qml) lê ~/.cache/wal/colors.json e muda de cor sozinha.
 
 DIR="$HOME/.config/archrice/wallpapers"
 CACHE_WALL="$HOME/.cache/current_wallpaper"
-WAYBAR_CONFIG="$HOME/.config/archrice/waybar/config"
-WAYBAR_STYLE="$HOME/.config/archrice/waybar/style.css"
-WAYBAR_MERGED="/tmp/waybar-merged.css"
 
-if [ -n "$1" ]; then
+is_video() {
+    [[ "${1,,}" =~ \.(mp4|mkv|webm|mov)$ ]]
+}
+
+# Gera a paleta do pywal (de vídeos, usa um frame)
+gerar_cores() {
+    local img="$1"
+
+    if is_video "$1"; then
+        if ! command -v ffmpeg &>/dev/null; then
+            echo "ffmpeg não encontrado — instale com: sudo pacman -S ffmpeg"
+            return 1
+        fi
+
+        # Nome único por vídeo, para evitar o cache errado do pywal
+        local base
+        base=$(basename "${1%.*}" | tr -cs '[:alnum:]_-' '_')
+        img="/tmp/wf_${base}.jpg"
+        rm -f "$img"
+
+        ffmpeg -ss 3 -i "$1" -frames:v 1 -y "$img" 2>/dev/null
+        # Vídeo com menos de 3 segundos: usa o primeiro frame
+        [ -s "$img" ] || ffmpeg -i "$1" -frames:v 1 -y "$img" 2>/dev/null
+
+        if [ ! -s "$img" ]; then
+            echo "Falha ao extrair frame — mantendo a última paleta."
+            return 1
+        fi
+    fi
+
+    wal -i "$img" -n -q
+}
+
+aplicar_wallpaper() {
+    if is_video "$1"; then
+        pkill -x swww-daemon 2>/dev/null
+        pkill -x mpvpaper 2>/dev/null
+        sleep 0.3
+
+        mpvpaper -o "no-audio --loop" '*' "$1" >/dev/null 2>&1 &
+        disown
+    else
+        pkill -x mpvpaper 2>/dev/null
+        sleep 0.2
+
+        if ! pgrep -x swww-daemon &>/dev/null; then
+            swww-daemon >/dev/null 2>&1 &
+            disown
+            sleep 0.5
+        fi
+
+        swww img "$1" \
+            --transition-type wipe \
+            --transition-duration 1.2 \
+            --transition-fps 60
+    fi
+}
+
+if [ "$1" = "--cores" ]; then
+    wall="${2:-$(cat "$CACHE_WALL" 2>/dev/null)}"
+elif [ -n "$1" ]; then
     wall="$1"
 else
     wall=$(find "$DIR" -type f \( \
@@ -22,65 +87,12 @@ if [ ! -f "$wall" ]; then
     exit 1
 fi
 
-echo "$wall" > "$CACHE_WALL"
-echo "Aplicando wallpaper: $(basename "$wall")"
-
-ext_lc="${wall##*.}"
-ext_lc="${ext_lc,,}"
-
-if [ "$ext_lc" = "mp4" ]; then
-
-    pkill -x swww-daemon 2>/dev/null
-    pkill -x mpvpaper    2>/dev/null
-    sleep 0.3
-
-    mpvpaper -o "no-audio --loop input-ipc-server=/tmp/mpvpaper" '*' "$wall" &
-
-    # Nome único por vídeo — evita o cache errado do pywal
-    video_base=$(basename "${wall%.*}" | tr -cs '[:alnum:]_-' '_')
-    FRAME_CACHE="/tmp/wf_${video_base}.jpg"
-
-    echo "Extraindo frame para paleta de cores..."
-    if command -v ffmpeg &>/dev/null; then
-        ffmpeg -i "$wall" -ss 00:00:03 -vframes 1 -y "$FRAME_CACHE" 2>/dev/null
-        if [ -f "$FRAME_CACHE" ]; then
-            wal -i "$FRAME_CACHE" -n -q
-        else
-            echo "Falha ao extrair frame — usando última paleta salva."
-        fi
-    else
-        echo "ffmpeg não encontrado — instale com: sudo pacman -S ffmpeg"
-    fi
-
-else
-
-    pkill -x mpvpaper 2>/dev/null
-    sleep 0.2
-
-    if ! pgrep -x swww-daemon &>/dev/null; then
-        swww-daemon &
-        sleep 0.5
-    fi
-
-    swww img "$wall" \
-        --transition-type wipe \
-        --transition-duration 1.2 \
-        --transition-fps 60
-
-    wal -i "$wall" -n -q
-    sleep 0.4
+if [ "$1" != "--cores" ]; then
+    echo "$wall" > "$CACHE_WALL"
+    echo "Aplicando wallpaper: $(basename "$wall")"
+    aplicar_wallpaper "$wall"
+elif [ -n "$2" ]; then
+    echo "$wall" > "$CACHE_WALL"    # para voltar igual depois de reiniciar
 fi
 
-pkill -x waybar 2>/dev/null
-sleep 0.3
-
-if [ -f "$HOME/.cache/wal/colors-waybar.css" ]; then
-    cat "$HOME/.cache/wal/colors-waybar.css" "$WAYBAR_STYLE" > "$WAYBAR_MERGED"
-else
-    cp "$WAYBAR_STYLE" "$WAYBAR_MERGED"
-fi
-
-waybar -c "$WAYBAR_CONFIG" -s "$WAYBAR_MERGED" &
-disown
-
-echo "Pronto."
+gerar_cores "$wall" && echo "Cores atualizadas."
