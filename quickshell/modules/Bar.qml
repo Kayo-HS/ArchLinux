@@ -1,7 +1,6 @@
 import Quickshell
 import QtQuick
 import Quickshell.Hyprland
-
 import "../widgets"
 import "../services"
 import "../popups"

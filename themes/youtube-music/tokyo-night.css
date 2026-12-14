@@ -1,0 +1,58 @@
+/* =====================================
+ARCHRICE - TOKYO NIGHT
+YouTube Music Desktop
+   ===================================== */
+
+:root {
+    --background: #1a1b26;
+    --foreground: #c0caf5;
+
+    --primary: #7aa2f7;
+    --primary-foreground: #1a1b26;
+
+    --muted: #24283b;
+    --muted-foreground: #565f89;
+
+    --accent: #7aa2f7;
+    --accent-foreground: #1a1b26;
+
+    --border: #414868;
+
+    --sidebar: #16161e;
+    --sidebar-foreground: #c0caf5;
+
+    --sidebar-primary: #7aa2f7;
+    --sidebar-primary-foreground: #1a1b26;
+
+    --sidebar-accent: #24283b;
+    --sidebar-accent-foreground: #c0caf5;
+
+    --radius: 10px;
+}
+
+.dark {
+    --background: #1a1b26;
+    --foreground: #c0caf5;
+
+    --primary: #7aa2f7;
+    --primary-foreground: #1a1b26;
+
+    --muted: #24283b;
+    --muted-foreground: #565f89;
+
+    --accent: #7aa2f7;
+    --accent-foreground: #1a1b26;
+
+    --border: #414868;
+
+    --sidebar: #16161e;
+    --sidebar-foreground: #c0caf5;
+
+    --sidebar-primary: #7aa2f7;
+    --sidebar-primary-foreground: #1a1b26;
+
+    --sidebar-accent: #24283b;
+    --sidebar-accent-foreground: #c0caf5;
+
+    --radius: 10px;
+}
