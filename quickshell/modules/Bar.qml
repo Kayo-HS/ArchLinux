@@ -109,20 +109,12 @@ Scope {
 
                     WorkspaceWidget {
                         id: workspaces
-                        anchors {
-                            left: parent.left
-                            leftMargin: 15
-                            verticalCenter: parent.verticalCenter
-                        }
+                        anchors.verticalCenter: parent.verticalCenter
                     }
                     PlayerWidget {
                         id: playerWidget
                         service: music
-                        anchors {
-                            left: workspaces.right
-                            leftMargin: 12
-                            verticalCenter: parent.verticalCenter
-                        }
+                        anchors.verticalCenter: parent.verticalCenter
                         onClicked: barWindow.togglePopup(playerPopup)
                     }
                 }
