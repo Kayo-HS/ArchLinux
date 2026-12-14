@@ -8,6 +8,27 @@ import "../popups"
 Scope {
     id: root
 
+
+    AgendaService { 
+        id: agendaService
+    }
+
+        MusicService {
+        id: music
+    }
+
+    WeatherService { 
+        id: weatherService 
+    }
+
+    NotificationService {
+        id: notifications
+    }
+
+    NotificationPopups {
+        service: notifications
+    }
+
     ClockService {
         id: clock
     }
@@ -56,7 +77,7 @@ Scope {
             function togglePopup(popup) {
                 const wasOpen = popup.open
 
-                for (const p of [networkPopup, bluetoothPopup, volumePopup, cpuPopup, memoryPopup])
+                for (const p of [networkPopup, bluetoothPopup, volumePopup, cpuPopup, memoryPopup, calendarPopup, playerPopup])
                     p.open = false
 
                 popup.open = !wasOpen
@@ -87,6 +108,22 @@ Scope {
                     spacing: 10
 
                     WorkspaceWidget {
+                        id: workspaces
+                        anchors {
+                            left: parent.left
+                            leftMargin: 15
+                            verticalCenter: parent.verticalCenter
+                        }
+                    }
+                    PlayerWidget {
+                        id: playerWidget
+                        service: music
+                        anchors {
+                            left: workspaces.right
+                            leftMargin: 12
+                            verticalCenter: parent.verticalCenter
+                        }
+                        onClicked: barWindow.togglePopup(playerPopup)
                     }
                 }
             }
@@ -104,6 +141,7 @@ Scope {
                         }
 
                         time: clock.time
+                        onClicked: barWindow.togglePopup(calendarPopup)
                     }
 
 
@@ -270,6 +308,20 @@ Scope {
                 id: memoryPopup
                 service: memory
                 bar: barWindow
+            }
+
+            CalendarPopup {
+                id: calendarPopup
+                agenda: agendaService
+                weather: weatherService
+                bar: barWindow
+            }
+
+            PlayerPopup {
+                id: playerPopup
+                service: music
+                bar: barWindow
+                anchorItem: playerWidget
             }
         }
     }
