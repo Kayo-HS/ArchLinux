@@ -26,7 +26,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: String.fromCodePoint(root.service.playing ? 0xF075A : 0xF03E4)
             color: Theme.accent
-            font.pixelSize: 15
+            font.pixelSize: 18
             font.family: "JetBrainsMono Nerd Font"
         }
 
@@ -37,8 +37,9 @@ Rectangle {
             textFormat: Text.PlainText
             text: root.service.title
             color: root.service.playing ? Theme.text : Theme.muted
-            font.pixelSize: 13
+            font.pixelSize: 18
             font.family: "JetBrainsMono Nerd Font"
+            font.bold: true
         }
     }
 

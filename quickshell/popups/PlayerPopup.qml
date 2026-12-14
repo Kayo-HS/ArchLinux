@@ -42,7 +42,7 @@ PopupWindow {
         color: Theme.muted
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        font.pixelSize: 11
+        font.pixelSize: 17
         font.family: "JetBrainsMono Nerd Font"
     }
 
