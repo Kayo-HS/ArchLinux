@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import "../services"
+import "../widgets"
 import QtQuick.Layouts
 
 // Base dos popups: mesma moldura, cabeçalho e posição do NetworkPopup

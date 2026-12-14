@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import "../services"
+import "../widgets"
 import QtQuick.Layouts
 import Quickshell.Networking
 // A janela de redes. Como é um PopupWindow, ela precisa de uma janela "pai"

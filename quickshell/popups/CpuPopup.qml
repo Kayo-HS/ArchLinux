@@ -1,5 +1,6 @@
 import QtQuick
 import "../services"
+import "../widgets"
 import QtQuick.Layouts
 
 BarPopup {

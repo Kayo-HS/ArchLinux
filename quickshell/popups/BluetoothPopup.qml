@@ -1,6 +1,7 @@
 import Quickshell.Bluetooth
 import QtQuick
 import "../services"
+import "../widgets"
 import QtQuick.Layouts
 
 BarPopup {

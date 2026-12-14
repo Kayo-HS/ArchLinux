@@ -1,5 +1,6 @@
 import QtQuick
 import "../services"
+import "../widgets"
 
 Text {
     color: Theme.text
