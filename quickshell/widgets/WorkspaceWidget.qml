@@ -7,6 +7,9 @@ Row {
 
     spacing: 10
 
+    // Botão direito num workspace: quem usa o widget decide o que abrir
+    signal contextRequested(int workspaceId, Item item)
+
     function japaneseNumber(value){
         const numbers = {
             1: "一",
@@ -67,8 +70,14 @@ Row {
 
             MouseArea {
                 anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-                onClicked: {
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        root.contextRequested(parent.workspaceNumber, parent)
+                        return
+                    }
+
                     Hyprland.dispatch(
                         "hl.dsp.focus({ workspace = " + parent.workspaceNumber + " })"
                     )

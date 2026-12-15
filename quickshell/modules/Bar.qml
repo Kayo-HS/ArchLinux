@@ -77,7 +77,7 @@ Scope {
             function togglePopup(popup) {
                 const wasOpen = popup.open
 
-                for (const p of [networkPopup, bluetoothPopup, volumePopup, cpuPopup, memoryPopup, calendarPopup, playerPopup])
+                for (const p of [networkPopup, bluetoothPopup, volumePopup, cpuPopup, memoryPopup, calendarPopup, playerPopup, workspacePopup])
                     p.open = false
 
                 popup.open = !wasOpen
@@ -110,6 +110,13 @@ Scope {
                     WorkspaceWidget {
                         id: workspaces
                         anchors.verticalCenter: parent.verticalCenter
+
+                        // Botão direito num número: mostra as janelas dele
+                        onContextRequested: (workspaceId, item) => {
+                            workspacePopup.workspaceId = workspaceId
+                            workspacePopup.anchorItem = item
+                            barWindow.togglePopup(workspacePopup)
+                        }
                     }
                     PlayerWidget {
                         id: playerWidget
@@ -305,6 +312,12 @@ Scope {
                 service: memory
                 bar: barWindow
                 anchorItem: memoryWidget.parent
+            }
+
+            WorkspacePopup {
+                id: workspacePopup
+                service: Hyprland
+                bar: barWindow
             }
 
             CalendarPopup {
