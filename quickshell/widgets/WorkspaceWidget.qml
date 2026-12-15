@@ -7,8 +7,8 @@ Row {
 
     spacing: 10
 
-    // Botão direito num workspace: quem usa o widget decide o que abrir
-    signal contextRequested(int workspaceId, Item item)
+    // Clique esquerdo/direito num número: quem usa o widget decide o que abrir
+    signal previewRequested(int workspaceId, Item item)
 
     function japaneseNumber(value){
         const numbers = {
@@ -26,7 +26,19 @@ Row {
         return numbers[value] ?? value.toString()
     }
 
+    // Item (botão) do número de um workspace, pra ancorar o popup nele.
+    // Devolve null se esse workspace não está aparecendo na barra.
+    function pillFor(id) {
+        for (let i = 0; i < repeater.count; i++) {
+            const item = repeater.itemAt(i)
+            if (item && item.visible && item.workspaceNumber === id)
+                return item
+        }
+        return null
+    }
+
     Repeater {
+        id: repeater
         model: Hyprland.workspaces
 
         delegate: Rectangle {
@@ -70,14 +82,16 @@ Row {
 
             MouseArea {
                 anchors.fill: parent
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
                 onClicked: mouse => {
-                    if (mouse.button === Qt.RightButton) {
-                        root.contextRequested(parent.workspaceNumber, parent)
+                    // Esquerdo e direito: miniatura da área de trabalho
+                    if (mouse.button !== Qt.MiddleButton) {
+                        root.previewRequested(parent.workspaceNumber, parent)
                         return
                     }
 
+                    // Botão do meio: troca de workspace direto
                     Hyprland.dispatch(
                         "hl.dsp.focus({ workspace = " + parent.workspaceNumber + " })"
                     )

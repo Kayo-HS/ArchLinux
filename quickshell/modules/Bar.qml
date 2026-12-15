@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import Quickshell.Hyprland
+import Quickshell.Io
 import "../widgets"
 import "../services"
 import "../popups"
@@ -82,6 +83,31 @@ Scope {
 
                 popup.open = !wasOpen
             }
+            // Abre a miniatura de um workspace. Se já estiver aberta pra esse
+            // mesmo workspace, fecha; se estiver aberta pra outro, só troca.
+            function showWorkspacePreview(id, item) {
+                const sameWorkspace = workspacePopup.workspaceId === id
+
+                workspacePopup.workspaceId = id
+                workspacePopup.anchorItem = item ?? workspaces.pillFor(id) ?? workspaces
+
+                if (workspacePopup.open && !sameWorkspace)
+                    workspacePopup.updateAnchor()
+                else
+                    barWindow.togglePopup(workspacePopup)
+            }
+
+            // Atalho de teclado: qs ipc call workspacePreview toggle <numero>
+            // Só a barra do monitor focado responde (há uma barra por tela).
+            IpcHandler {
+                target: "workspacePreview"
+                enabled: barWindow.screen.name === Hyprland.focusedMonitor?.name
+
+                function toggle(id: int): void {
+                    barWindow.showWorkspacePreview(id, null)
+                }
+            }
+
             //===========================================
             // Áreas de trabalho à esquerda
             //===========================================
@@ -111,12 +137,9 @@ Scope {
                         id: workspaces
                         anchors.verticalCenter: parent.verticalCenter
 
-                        // Botão direito num número: mostra as janelas dele
-                        onContextRequested: (workspaceId, item) => {
-                            workspacePopup.workspaceId = workspaceId
-                            workspacePopup.anchorItem = item
-                            barWindow.togglePopup(workspacePopup)
-                        }
+                        // Clique num número: miniatura da área de trabalho
+                        onPreviewRequested: (workspaceId, item) =>
+                            barWindow.showWorkspacePreview(workspaceId, item)
                     }
                     PlayerWidget {
                         id: playerWidget
