@@ -18,9 +18,26 @@ PopupWindow {
     grabFocus: true
 
     anchor.window: bar
-    // Canto direito, logo abaixo da barra
-    anchor.rect.x: bar.width - implicitWidth - 12
-    anchor.rect.y: bar.implicitHeight + 6
+
+    // Widget da barra sob o qual o popup deve abrir (centralizado nele)
+    property Item anchorItem: null
+
+    // Posição do popup: centralizado no item, sem sair da tela
+    function updateAnchor() {
+        const margin = 12
+        let x = bar.width - implicitWidth - margin   // padrão: canto direito
+
+        if (anchorItem) {
+            const p = bar.contentItem.mapFromItem(anchorItem, 0, 0)
+            x = p.x + anchorItem.width / 2 - implicitWidth / 2
+        }
+
+        anchor.rect.x = Math.max(margin, Math.min(x, bar.width - implicitWidth - margin))
+        anchor.rect.y = bar.implicitHeight + 6
+    }
+
+    // Recalcula toda vez que o popup vai ser posicionado
+    anchor.onAnchoring: updateAnchor()
 
     implicitWidth: 320
     implicitHeight: 400
