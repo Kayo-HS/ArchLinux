@@ -10,6 +10,8 @@ PopupWindow {
 
     required property var service
     required property var bar
+
+
     property bool open: false
 
     property string title: ""

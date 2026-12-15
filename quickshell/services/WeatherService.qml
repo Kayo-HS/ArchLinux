@@ -8,9 +8,9 @@ import QtQuick
 Scope {
     id: root
 
-    // Local da previsão. Troque pelas coordenadas da sua cidade.
-    property real latitude: -20.12
-    property real longitude: -40.31
+    // Local da previsão. usando coordenadas.
+    property real latitude: -20.1215224
+    property real longitude: -40.3077898
 
     property bool ready: false
 

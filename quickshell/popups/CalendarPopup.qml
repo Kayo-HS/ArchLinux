@@ -69,8 +69,8 @@ PopupWindow {
     anchor.window: bar
     anchor.rect.x: (bar.width - implicitWidth) / 2
     anchor.rect.y: bar.implicitHeight + 6
-    implicitWidth: 636
-    implicitHeight: 400
+    implicitWidth: 800
+    implicitHeight: 600
     color: "transparent"
     visible: open
 
@@ -271,8 +271,8 @@ PopupWindow {
 
                                     radius: 8
                                     color: isToday ? Theme.accent
-                                         : (isSelected || cellArea.containsMouse) ? Theme.surface
-                                         : "transparent"
+                                        : (isSelected || cellArea.containsMouse) ? Theme.surface
+                                        : "transparent"
                                     border.width: isSelected && !isToday ? 1 : 0
                                     border.color: Theme.accent
 
@@ -282,8 +282,8 @@ PopupWindow {
                                         font.pixelSize: 13
                                         font.bold: cell.isToday || cell.isSelected
                                         color: cell.isToday ? Theme.background
-                                             : cell.inMonth ? Theme.text
-                                             : Theme.muted
+                                            : cell.inMonth ? Theme.text
+                                            : Theme.muted
                                         opacity: cell.inMonth || cell.isToday ? 1 : 0.5
                                     }
 
@@ -423,7 +423,7 @@ PopupWindow {
                                     font.pixelSize: 11
                                     text: root.dayWeather
                                         ? (root.selectedIsToday ? "Agora " + root.weather.currentTemp + "°  ·  " : "")
-                                          + "Chuva " + root.dayWeather.rain + "%"
+                                        + "Chuva " + root.dayWeather.rain + "%"
                                         : ""
                                 }
                             }
