@@ -276,30 +276,35 @@ Scope {
 
                 service: network
                 bar: barWindow
+                anchorItem: networkWidget.parent
             }
 
             BluetoothPopup {
                 id: bluetoothPopup
                 service: bluetooth
                 bar: barWindow
+                anchorItem: bluetoothWidget.parent
             }
 
             VolumePopup {
                 id: volumePopup
                 service: volume
                 bar: barWindow
+                anchorItem: volumeWidget.parent
             }
 
             CpuPopup {
                 id: cpuPopup
                 service: cpu
                 bar: barWindow
+                anchorItem: cpuWidget.parent
             }
 
             MemoryPopup {
                 id: memoryPopup
                 service: memory
                 bar: barWindow
+                anchorItem: memoryWidget.parent
             }
 
             CalendarPopup {
