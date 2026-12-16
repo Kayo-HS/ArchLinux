@@ -100,7 +100,7 @@ Scope {
             ListView {
                 id: list
 
-                readonly property real cellW: 108
+                readonly property real cellW: 483
 
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -141,8 +141,8 @@ Scope {
                         id: card
 
                         anchors.centerIn: parent
-                        width: 104
-                        height: 260
+                        width: 480
+                        height: 240
 
                         // Centro grande, laterais menores e mais apagadas
                         scale: 1 - 0.5 * Math.pow(cell.t, 0.75)
