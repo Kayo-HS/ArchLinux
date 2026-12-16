@@ -14,14 +14,16 @@ hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(menu))
+--hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
 --hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("google-chrome-stable"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("ytmdesktop2"))
 
 hl.bind(mainMod .. " + X",         hl.dsp.exec_cmd("code"))
-hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("waypaper"))
+--hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("waypaper"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/archrice/scripts/random_wallpaper.sh"))
 --hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd("pkill waybar || waybar -c ~/.config/archrice/waybar/config -s ~/.config/archrice/waybar/style.css"))
 
@@ -40,6 +42,14 @@ for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
     hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+end
+
+-- Abre a miniatura (preview) de uma área de trabalho no popup da barra,
+-- igual ao clique do mouse. Aperta de novo pra fechar.
+-- SUPER + SHIFT + [0-9] já move a janela, então usamos SUPER + CTRL + [0-9].
+for i = 1, 10 do
+    local key = i % 10
+    hl.bind(mainMod .. " + CTRL + " .. key, hl.dsp.exec_cmd("qs ipc call workspacePreview toggle " .. i))
 end
 
 -- Example special workspace (scratchpad)
