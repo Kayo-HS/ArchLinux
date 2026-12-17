@@ -79,8 +79,16 @@ PopupWindow {
 
         property int code: 0
         property bool primary: false
+        property bool busy: false
 
         signal pressed()
+
+        // Desativado (ex.: anterior/próxima com o app fechado)
+        opacity: enabled ? 1 : 0.3
+
+        Behavior on opacity {
+            NumberAnimation { duration: 200 }
+        }
 
         implicitWidth: primary ? 46 : 38
         implicitHeight: implicitWidth
@@ -128,6 +136,21 @@ PopupWindow {
             duration: 260
             easing.type: Easing.OutBack
         }
+
+        // Gira enquanto o app está abrindo
+        NumberAnimation {
+            id: spin
+
+            target: icon
+            property: "rotation"
+            from: 0
+            to: 360
+            duration: 900
+            loops: Animation.Infinite
+            running: control.busy
+        }
+
+        onBusyChanged: if (!busy) icon.rotation = 0
 
         Text {
             id: icon
@@ -276,7 +299,7 @@ PopupWindow {
                     }
 
                     Label {
-                        text: "NOW PLAYING"
+                        text: root.service.live ? "NOW PLAYING" : "LAST PLAYED"
 
                         color: Theme.accent
                         font.pixelSize: 10
@@ -289,9 +312,9 @@ PopupWindow {
                     }
 
                     Label {
-                        text: root.service.playing
-                            ? "PLAYING"
-                            : "PAUSED"
+                        text: root.service.live
+                            ? (root.service.playing ? "PLAYING" : "PAUSED")
+                            : (root.service.launching ? "OPENING…" : "OFFLINE")
 
                         font.pixelSize: 9
                         font.letterSpacing: 1
@@ -326,7 +349,7 @@ PopupWindow {
 
                             anchors.fill: parent
 
-                            source: root.player?.trackArtUrl ?? ""
+                            source: root.service.artUrl
 
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
@@ -397,7 +420,7 @@ PopupWindow {
                         Label {
                             Layout.fillWidth: true
 
-                            text: "ARCHRICE MUSIC"
+                            text: root.service.appName
 
                             color: Theme.muted
                             font.pixelSize: 9
@@ -581,15 +604,19 @@ PopupWindow {
 
                     Control {
                         code: 0xF04AE
+                        enabled: root.service.canControl
 
                         onPressed: root.service.previous()
                     }
 
                     Control {
-                        code: root.service.playing
-                            ? 0xF03E4
-                            : 0xF040A
+                        code: root.service.launching
+                            ? 0xF0450
+                            : root.service.playing
+                                ? 0xF03E4
+                                : 0xF040A
 
+                        busy: root.service.launching
                         primary: true
 
                         onPressed: root.service.toggle()
@@ -597,6 +624,7 @@ PopupWindow {
 
                     Control {
                         code: 0xF04AD
+                        enabled: root.service.canControl
 
                         onPressed: root.service.next()
                     }

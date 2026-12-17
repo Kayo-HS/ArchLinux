@@ -25,9 +25,14 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: String.fromCodePoint(root.service.playing ? 0xF075A : 0xF03E4)
-            color: Theme.accent
+            // Com o app fechado, o ícone fica apagado
+            color: root.service.live ? Theme.accent : Theme.muted
             font.pixelSize: 18
             font.family: "JetBrainsMono Nerd Font"
+
+            Behavior on color {
+                ColorAnimation { duration: 200 }
+            }
         }
 
         Text {
@@ -43,7 +48,8 @@ Rectangle {
         }
     }
 
-    // Clique esquerdo abre o player; o do meio pausa; o scroll troca de música
+    // Clique esquerdo abre o player; o do meio dá play/pause (ou abre o app);
+    // o scroll troca de música
     MouseArea {
         id: area
 
