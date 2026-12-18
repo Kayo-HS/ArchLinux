@@ -8,10 +8,13 @@ import QtQuick
 Scope {
     id: root
 
-    // Se o seu app tiver outro nome ("playerctl -l")
+    // Se o seu app tiver outro nome (veja com "playerctl -l"), inclua aqui
     readonly property var names: /ytm|youtube.?music/i
 
-    // Comando que abre o YouTube Music (o mesmo do keybinds.lua)
+    // Nome do processo do app, para saber se ele está aberto mesmo sem MPRIS
+    readonly property string processPattern: "ytmdesktop|youtube-music|youtube_music"
+
+    // Comando que abre o YouTube Music (o mesmo do seu keybinds.lua)
     readonly property var launchCommand: ["ytmdesktop2"]
 
     readonly property string appName: "YOUTUBE MUSIC"
@@ -19,14 +22,30 @@ Scope {
     // true = o player fica sempre na barra, mesmo sem nenhuma música lembrada
     readonly property bool persistent: true
 
-    // ---- Estado real do player (só existe com o app aberto) ----
+    // ---- Estado real do app ----
+    function matches(p) {
+        if (names.test([p.dbusName, p.identity, p.desktopEntry].join(" ")))
+            return true
+
+        // YouTube Music aberto no navegador (a aba expõe a URL no MPRIS)
+        const url = p.metadata ? String(p.metadata["xesam:url"] ?? "") : ""
+        return url.includes("music.youtube.com")
+    }
+
     readonly property var player:
-        Mpris.players.values.find(p =>
-            names.test([p.dbusName, p.identity, p.desktopEntry].join(" "))
-        ) ?? null
+        Mpris.players.values.find(p => matches(p)) ?? null
+
+    // App aberto e registrado no MPRIS (mesmo sem música carregada)
+    readonly property bool connected: player !== null
 
     // App aberto e com uma música carregada
-    readonly property bool live: player !== null && player.trackTitle !== ""
+    readonly property bool live: connected && player.trackTitle !== ""
+
+    // O processo do app existe (checado com pgrep enquanto não há player)
+    property bool appRunning: false
+
+    // App aberto por qualquer critério
+    readonly property bool appOpen: connected || appRunning
 
     // Última música lembrada ({ title, artist, artUrl })
     property var saved: ({})
@@ -38,14 +57,14 @@ Scope {
     // ---- O que a interface usa ----
     readonly property bool available: live || persistent
     readonly property bool playing: live && player.isPlaying
-    readonly property bool canControl: live
+    readonly property bool canControl: connected
 
     readonly property string title:
         live ? player.trackTitle : (saved.title || "YouTube Music")
 
     readonly property string artist:
         live ? (player.trackArtist || "Artista desconhecido")
-            : (saved.artist || "Aperte play para abrir")
+             : (saved.artist || (appOpen ? "Abra uma música no app" : "Aperte play para abrir"))
 
     readonly property string artUrl:
         live ? (player.trackArtUrl ?? "") : (saved.artUrl || "")
@@ -61,27 +80,46 @@ Scope {
         if (launching)
             return
 
+        // App aberto, com player no MPRIS mas sem faixa: manda tocar
+        if (connected) {
+            if (player.canPlay)
+                player.play()
+            else if (player.canTogglePlaying)
+                player.togglePlaying()
+
+            launching = true
+            pendingPlay = true
+            giveUp.restart()
+            return
+        }
+
+        // App já está rodando mas ainda não aparece no MPRIS: não abre outro
+        if (appRunning)
+            return
+
+        // App fechado: abre e toca assim que aparecer
         launching = true
         pendingPlay = true
         giveUp.restart()
-
-        if (player === null)
-            Quickshell.execDetached(launchCommand)      // app fechado: abre
-        else if (player.canPlay)
-            player.play()                               // app aberto, sem faixa
+        Quickshell.execDetached(launchCommand)
     }
 
     function next() {
-        if (live && player.canGoNext)
+        if (connected && player.canGoNext)
             player.next()
     }
 
     function previous() {
-        if (live && player.canGoPrevious)
+        if (connected && player.canGoPrevious)
             player.previous()
     }
 
     // ---- Depois de abrir o app: espera assentar e dá play ----
+    onConnectedChanged: {
+        if (connected && pendingPlay)
+            settle.restart()
+    }
+
     onLiveChanged: {
         if (!live)
             return
@@ -117,6 +155,23 @@ Scope {
             root.pendingPlay = false
             root.launching = false
         }
+    }
+
+    // ---- O processo do app existe? (só confere enquanto não há player) ----
+    Process {
+        id: appCheck
+
+        command: ["pgrep", "-fi", root.processPattern]
+        onExited: (code, status) => root.appRunning = (code === 0)
+    }
+
+    Timer {
+        interval: 3000
+        repeat: true
+        running: !root.connected
+        triggeredOnStart: true
+
+        onTriggered: if (!appCheck.running) appCheck.running = true
     }
 
     // ---- Lembra a última música ----

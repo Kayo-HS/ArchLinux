@@ -108,8 +108,8 @@ PopupWindow {
 
         // Cresce no hover, encolhe ao clicar
         scale: mouseArea.pressed ? 0.88
-            : mouseArea.containsMouse ? 1.08
-            : 1
+             : mouseArea.containsMouse ? 1.08
+             : 1
 
         Behavior on scale {
             NumberAnimation { duration: 120; easing.type: Easing.OutQuad }
@@ -314,7 +314,10 @@ PopupWindow {
                     Label {
                         text: root.service.live
                             ? (root.service.playing ? "PLAYING" : "PAUSED")
-                            : (root.service.launching ? "OPENING…" : "OFFLINE")
+                            : root.service.connected ? "IDLE"
+                            : root.service.launching ? "OPENING…"
+                            : root.service.appOpen ? "NO PLAYER"
+                            : "OFFLINE"
 
                         font.pixelSize: 9
                         font.letterSpacing: 1
