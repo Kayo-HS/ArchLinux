@@ -5,14 +5,10 @@ import QtQuick
 QtObject {
     id: root
 
-    // Rede que o usuário selecionou para conectar
+    // A tentativa pode começar com uma rede salva, sem abrir o campo de senha.
+    property var requestedNetwork: null
     property var pendingNetwork: null
-
-// Controla a abertura do campo de senha
-    readonly property bool passwordDialogOpen:
-    pendingNetwork !== null
-
-// Erro de conexão
+    readonly property bool passwordDialogOpen: pendingNetwork !== null
     property string connectionError: ""
 
     // Dispositivo Wi-Fi
@@ -28,7 +24,7 @@ QtObject {
 
     // Rede conectada
     property var activeNetwork: {
-        if (!wifiDevice)
+        if (!wifiEnabled || !wifiDevice)
             return null
 
         return wifiDevice.networks.values.find(
@@ -51,7 +47,7 @@ QtObject {
         Networking.wifiEnabled
 
     readonly property bool scanning:
-        wifiDevice ? wifiDevice.scannerEnabled : false
+        wifiEnabled && !!wifiDevice?.scannerEnabled
 
     // Ícone da barra
     readonly property string icon: {
@@ -84,75 +80,110 @@ QtObject {
         setWifi(!wifiEnabled)
     }
 
-    // Ativa novamente a busca
     function rescan() {
-        if (!wifiDevice)
+        // Reiniciar a busca pode retirar da lista uma rede ainda não salva.
+        if (!wifiEnabled || !wifiDevice || pendingNetwork || requestedNetwork?.stateChanging)
             return
 
         wifiDevice.scannerEnabled = false
-
-        Qt.callLater(function() {
-            if (root.wifiDevice)
-                root.wifiDevice.scannerEnabled = true
-        })
+        Qt.callLater(enableScanner)
     }
 
-    // Seleciona uma rede para conexão
+    function enableScanner() {
+        if (wifiEnabled && wifiDevice)
+            wifiDevice.scannerEnabled = true
+    }
+
+    Component.onCompleted: enableScanner()
+    onWifiDeviceChanged: {
+        cancelPassword()
+        enableScanner()
+    }
+    onWifiEnabledChanged: {
+        if (wifiEnabled) {
+            enableScanner()
+        } else {
+            cancelPassword()
+            if (wifiDevice) wifiDevice.scannerEnabled = false
+        }
+    }
+
+    // O Quickshell só aceita connectWithPsk para estes três tipos de rede.
+    function acceptsPassword(network) {
+        return network.security === WifiSecurityType.WpaPsk
+            || network.security === WifiSecurityType.Wpa2Psk
+            || network.security === WifiSecurityType.Sae
+    }
+
     function connectTo(network) {
-        if (!network || network.connected)
+        if (!wifiEnabled || !network || network.connected || network.stateChanging)
             return
 
-        connectionError = ""
-
-        // Tenta utilizar credenciais já salvas
-        if (network.known) {
+        cancelPassword()
+        if (network.known || network.security === WifiSecurityType.Open
+                || network.security === WifiSecurityType.Owe) {
+            requestedNetwork = network
             network.connect()
-            return
+        } else if (acceptsPassword(network)) {
+            pendingNetwork = network
+        } else {
+            connectionError = "Para entrar nesta rede, use as configurações de Wi-Fi do sistema."
         }
-
-        // Rede aberta: conecta diretamente
-        if (network.security === WifiSecurityType.Open) {
-            network.connect()
-            return
-        }
-
-        // Rede protegida: solicita senha
-        pendingNetwork = network
     }
-    // Envia a senha para a rede selecionada
+
     function submitPassword(password) {
-        if (!pendingNetwork || password.length === 0)
+        if (!wifiEnabled || !pendingNetwork || pendingNetwork.stateChanging || !password.length)
             return
 
         connectionError = ""
-
+        requestedNetwork = pendingNetwork
         pendingNetwork.connectWithPsk(password)
     }
 
-    // Cancela a solicitação de senha
     function cancelPassword() {
+        requestedNetwork = null
         pendingNetwork = null
         connectionError = ""
     }
 
-    Component.onCompleted: {
-        if (wifiDevice)
-            wifiDevice.scannerEnabled = true
+    property var networkConnections: Connections {
+        target: root.requestedNetwork
+
+        function onConnectionFailed(reason) {
+            const network = root.requestedNetwork
+            root.requestedNetwork = null
+            if (!network || !root.wifiEnabled)
+                return
+
+            if (reason === ConnectionFailReason.NoSecrets && root.acceptsPassword(network)) {
+                // Uma senha salva também pode ter mudado.
+                root.connectionError = root.pendingNetwork === network
+                    ? "Não foi possível autenticar. Confira a senha."
+                    : "Digite a senha atual desta rede."
+                root.pendingNetwork = network
+            } else if (reason === ConnectionFailReason.WifiNetworkLost) {
+                root.pendingNetwork = null
+                root.connectionError = "A rede saiu de alcance."
+            } else {
+                root.connectionError = "Não foi possível conectar à rede. Tente novamente."
+            }
+        }
     }
 
-    property var networkConnections: Connections {
-    target: root.pendingNetwork
+    property var listConnections: Connections {
+        target: root.networks
 
-    function onConnectionFailed(reason) {
-        root.connectionError = "Senha incorreta ou falha na conexão."
+        function onValuesChanged() {
+            const selected = root.pendingNetwork || root.requestedNetwork
+            if (selected && !root.networks?.values.includes(selected)) {
+                root.cancelPassword()
+                root.connectionError = "A rede não está mais disponível."
+            }
         }
     }
 
     onActiveNetworkChanged: {
-    if (pendingNetwork && activeNetwork === pendingNetwork) {
-        pendingNetwork = null
-        connectionError = ""
-        }
+        if (activeNetwork && (activeNetwork === pendingNetwork || activeNetwork === requestedNetwork))
+            cancelPassword()
     }
 }
-
