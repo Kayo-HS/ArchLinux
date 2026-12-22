@@ -6,7 +6,7 @@ import QtQuick
 
 // Histórico da área de transferência (estilo Win + V).
 // Usa wl-clipboard para observar e o cliphist para guardar o histórico.
-//   sudo pacman -S wl-clipboard cliphist
+//   sudo pacman -S wl-clipboard cliphist wtype
 Singleton {
     id: root
 
@@ -18,8 +18,16 @@ Singleton {
     readonly property bool watchPrimary: true
 
     // Colar automaticamente depois de escolher (precisa do wtype).
-    // Em terminais o Ctrl+V pode não funcionar, por isso vem desligado.
-    readonly property bool autoPaste: false
+    // Em janelas normais manda Ctrl+V; em terminais, Ctrl+Shift+V.
+    readonly property bool autoPaste: true
+
+    // Classes de janela (regex) que colam com Ctrl+Shift+V.
+    // Descubra a de um app com: hyprctl activewindow | grep class
+    readonly property string terminalClasses:
+        "^(kitty|foot|footclient|alacritty|wezterm|org\\.wezfurlong\\.wezterm|konsole|org\\.kde\\.konsole|xterm|urxvt|st|st-256color|gnome-terminal.*|org\\.gnome\\.terminal|terminator|tilix|ghostty|com\\.mitchellh\\.ghostty|contour|rio)$"
+
+    // Segundos de espera para o foco voltar à janela antes de colar
+    readonly property real pasteDelay: 0.3
 
     readonly property int maxItems: 30
 
@@ -108,7 +116,7 @@ Singleton {
         }
     }
 
-    // Copia o item de volta para a área de transferência
+    // Copia o item de volta e, se autoPaste estiver ligado, cola na janela em foco
     function copy(item) {
         if (!item || copyProc.running)
             return
@@ -117,10 +125,17 @@ Singleton {
 
         copyProc.command = [
             "bash", "-c",
-            autoPaste
-                ? 'cliphist decode "$1" | wl-copy; sleep 0.2; wtype -M ctrl -k v -m ctrl'
-                : 'cliphist decode "$1" | wl-copy',
-            "_", item.id
+            'cliphist decode "$1" | wl-copy\n' +
+            '[ "$2" = 1 ] || exit 0\n' +
+            'command -v wtype >/dev/null || exit 0\n' +
+            'sleep "$4"\n' +
+            'class=$(hyprctl activewindow -j 2>/dev/null | grep -oP \'"class": *"\\K[^"]*\')\n' +
+            'if printf "%s" "$class" | grep -qiE "$3"; then\n' +
+            '  wtype -M ctrl -M shift -k v -m shift -m ctrl\n' +
+            'else\n' +
+            '  wtype -M ctrl -k v -m ctrl\n' +
+            'fi',
+            "_", item.id, autoPaste ? "1" : "0", terminalClasses, String(pasteDelay)
         ]
         copyProc.running = true
     }

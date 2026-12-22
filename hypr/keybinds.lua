@@ -19,7 +19,7 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
 --hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("google-chrome-stable"))
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("ytmdesktop2"))
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("youtube-music-for-desktop"))
 
 hl.bind(mainMod .. " + X",         hl.dsp.exec_cmd("code"))
 --hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("waypaper"))
@@ -128,3 +128,4 @@ hl.window_rule({
     size = "900 650",
     center = true,
 })
+
