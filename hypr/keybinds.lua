@@ -13,7 +13,7 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 --hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
@@ -25,6 +25,7 @@ hl.bind(mainMod .. " + X",         hl.dsp.exec_cmd("code"))
 --hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd("waypaper"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/archrice/scripts/random_wallpaper.sh"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
 --hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd("pkill waybar || waybar -c ~/.config/archrice/waybar/config -s ~/.config/archrice/waybar/style.css"))
 
 -- Tira print com o hyprshot e move diretamente para o clipboard
