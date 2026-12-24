@@ -55,6 +55,10 @@ Scope {
         id: memory
     }
 
+    PowerService {
+        id: power
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -78,7 +82,7 @@ Scope {
             function togglePopup(popup) {
                 const wasOpen = popup.open
 
-                for (const p of [networkPopup, bluetoothPopup, volumePopup, cpuPopup, memoryPopup, calendarPopup, playerPopup, workspacePopup])
+                for (const p of [networkPopup, bluetoothPopup, volumePopup, cpuPopup, memoryPopup, calendarPopup, playerPopup, workspacePopup, powerPopup])
                     p.open = false
 
                 popup.open = !wasOpen
@@ -275,6 +279,23 @@ Scope {
                         }
                     }
 
+                    // Energia
+                    Rectangle {
+                        width: powerWidget.implicitWidth + 40
+                        height: 35
+                        radius: 30
+                        color: "#151729"
+
+                        PowerWidget {
+                            id: powerWidget
+                            anchors.centerIn: parent
+
+                            service: power
+                            active: powerPopup.open
+                            onClicked: barWindow.togglePopup(powerPopup)
+                        }
+                    }
+
                     
                 }
             }
@@ -348,6 +369,13 @@ Scope {
                 agenda: agendaService
                 weather: weatherService
                 bar: barWindow
+            }
+
+            PowerPopup {
+                id: powerPopup
+                service: power
+                bar: barWindow
+                anchorItem: powerWidget.parent
             }
 
             PlayerPopup {

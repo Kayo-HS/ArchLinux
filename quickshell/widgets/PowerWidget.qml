@@ -21,7 +21,7 @@ Item {
         anchors.centerIn: parent
 
         text: String.fromCodePoint(0xF0425)
-        font.pixelSize: 18
+        font.pixelSize: 30
         font.family: "JetBrainsMono Nerd Font"
 
         color: area.containsMouse || root.active

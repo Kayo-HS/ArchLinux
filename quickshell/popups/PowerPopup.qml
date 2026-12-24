@@ -7,7 +7,7 @@ BarPopup {
     id: root
 
     title: "Energia"
-    implicitWidth: 280
+    implicitWidth: 360
     implicitHeight: 66 + service.visibleActions.length * 44
 
     // Fechou o popup: cancela qualquer confirmação pendente
