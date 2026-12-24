@@ -1,0 +1,84 @@
+import Quickshell
+import Quickshell.Io
+import QtQuick
+
+// Ações de energia: bloquear, suspender, sair, reiniciar e desligar.
+// Ações perigosas pedem uma segunda confirmação (clique de novo em 4s).
+Scope {
+    id: root
+
+    // Comando que bloqueia a tela (o botão some se não estiver instalado)
+    readonly property var lockCommand: ["hyprlock"]
+
+    property bool lockAvailable: false
+
+    // Ação aguardando confirmação ("" = nenhuma)
+    property string pending: ""
+
+    readonly property var actions: [
+        {
+            id: "lock", label: "Bloquear", icon: 0xF033E,
+            danger: false, confirm: false,
+            command: lockCommand
+        },
+        {
+            id: "suspend", label: "Suspender", icon: 0xF04B2,
+            danger: false, confirm: false,
+            command: ["systemctl", "suspend"]
+        },
+        {
+            // Mesmo comando do seu atalho SUPER + Q
+            id: "logout", label: "Sair da sessão", icon: 0xF0343,
+            danger: true, confirm: true,
+            command: ["bash", "-c",
+                "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"]
+        },
+        {
+            id: "reboot", label: "Reiniciar", icon: 0xF0709,
+            danger: true, confirm: true,
+            command: ["systemctl", "reboot"]
+        },
+        {
+            id: "shutdown", label: "Desligar", icon: 0xF0425,
+            danger: true, confirm: true,
+            command: ["systemctl", "poweroff"]
+        }
+    ]
+
+    readonly property var visibleActions:
+        actions.filter(a => a.id !== "lock" || lockAvailable)
+
+    // Devolve true quando a ação foi executada (o popup pode fechar)
+    function request(action) {
+        if (action.confirm && pending !== action.id) {
+            pending = action.id
+            confirmTimer.restart()
+            return false
+        }
+
+        cancel()
+        Quickshell.execDetached(action.command)
+        return true
+    }
+
+    function cancel() {
+        pending = ""
+        confirmTimer.stop()
+    }
+
+    // Some a confirmação se você não clicar de novo
+    Timer {
+        id: confirmTimer
+
+        interval: 4000
+        onTriggered: root.pending = ""
+    }
+
+    // O bloqueador de tela está instalado?
+    Process {
+        running: true
+        command: ["bash", "-c", 'command -v "$1" >/dev/null', "_", root.lockCommand[0]]
+
+        onExited: (code, status) => root.lockAvailable = (code === 0)
+    }
+}
