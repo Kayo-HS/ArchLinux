@@ -25,14 +25,25 @@ Column {
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
         Repeater {
-            model: 3
+            model: 5
+
             Text {
                 required property int index
-                text: index === 1 ? ":" : root.service.time.slice(index * 3, index * 3 + 2)
-                color: index === 1 ? Theme.accent : Theme.foreground
+
+                text: index % 2 === 1
+                    ? ":"
+                    : root.service.time.slice(
+                        (index / 2) * 3,
+                        (index / 2) * 3 + 2
+                    )
+
+                color: index % 2 === 1
+                    ? Theme.accent
+                    : Theme.foreground
+
                 font.family: "JetBrainsMono Nerd Font"
                 font.weight: Font.DemiBold
-                font.pixelSize: 114
+                font.pixelSize: 100
             }
         }
     }

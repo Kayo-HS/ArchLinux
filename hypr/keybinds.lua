@@ -28,6 +28,8 @@ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/archrice/scripts/r
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
 --hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd("pkill waybar || waybar -c ~/.config/archrice/waybar/config -s ~/.config/archrice/waybar/style.css"))
 
+--Chama tela de bloqueio
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs -p ~/.config/archrice/quickshell/lock.qml"))
 -- Tira print com o hyprshot e move diretamente para o clipboard
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
 
