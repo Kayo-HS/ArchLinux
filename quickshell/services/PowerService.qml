@@ -27,7 +27,7 @@ Scope {
             command: ["systemctl", "suspend"]
         },
         {
-            // Mesmo comando do seu atalho SUPER + Q
+            // Mesmo comando atalho SUPER + Q
             id: "logout", label: "Sair da sessão", icon: 0xF0343,
             danger: true, confirm: true,
             command: ["bash", "-c",
@@ -66,7 +66,7 @@ Scope {
         confirmTimer.stop()
     }
 
-    // Some a confirmação se você não clicar de novo
+    // Some a confirmação se não clicar de novo
     Timer {
         id: confirmTimer
 
@@ -74,7 +74,7 @@ Scope {
         onTriggered: root.pending = ""
     }
 
-    // O bloqueador de tela está instalado?
+    
     Process {
         running: true
         command: ["bash", "-c", 'command -v "$1" >/dev/null', "_", root.lockCommand[0]]
