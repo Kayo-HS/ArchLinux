@@ -62,7 +62,7 @@ Scope {
 
     function request(action, owner) {
         if (spellTimer.running) return false
-        if (farewellOwner || sleepOwner) return false
+        if (farewellOwner || sleepOwner || portalOwner) return false
         if (action.confirm && pending !== action.id) {
             pending = action.id
             confirmTimer.restart()
@@ -79,6 +79,12 @@ Scope {
             spellTimer.start()
             return false
         }
+        if (action.id === "reboot") {
+            if (!owner || !owner.open) return false
+            portalOwner = owner
+            portalTimeout.start()
+            return false
+        }
         if (action.id === "suspend") {
             if (!owner || !owner.open) return false
             sleepOwner = owner
@@ -88,6 +94,22 @@ Scope {
             if (owner && owner.open) farewellOwner = owner
             return false
         }
+        Quickshell.execDetached(action.command)
+        return true
+    }
+
+    property var portalOwner: null
+    Timer {
+        id: portalTimeout
+        interval: 8000
+        onTriggered: if (root.portalOwner) root.cancel()
+    }
+
+    function finishPortal(owner) {
+        if (!owner || portalOwner !== owner || !owner.open) return false
+        const action = actions.find(a => a.id === "reboot")
+        cancel()
+        if (!action) return false
         Quickshell.execDetached(action.command)
         return true
     }
@@ -115,6 +137,8 @@ Scope {
     }
 
     function cancel() {
+        portalTimeout.stop()
+        portalOwner = null
         sleepOwner = null
         farewellOwner = null
         pending = ""

@@ -22,6 +22,7 @@ BarPopup {
     readonly property bool nightMode: nightClock.date.getHours() < wakeHour
     readonly property bool napping: service.sleepOwner === root
     property string sleepError: ""
+    readonly property bool portalOpen: service.portalOwner === root
 
     SystemClock {
         id: nightClock
@@ -55,11 +56,13 @@ BarPopup {
         waveError = ""
         sleepError = ""
         if (!open && (!service.farewellOwner || waving)
-                  && (!service.sleepOwner || napping))
+                  && (!service.sleepOwner || napping)
+                  && (!service.portalOwner || portalOpen))
             service.cancel()
     }
 
     ColumnLayout {
+        id: actionStack
         Layout.fillWidth: true
         spacing: 8
 
@@ -69,16 +72,34 @@ BarPopup {
         }
 
         Item {
+            z: root.portalOpen ? 50 : 0
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: root.mascotSize
             Layout.preferredHeight: root.mascotSize
 
             MascotWidget {
                 anchors.fill: parent
-                active: root.open && !root.waving && !root.casting && !root.napping
+                active: root.open && !root.waving && !root.casting && !root.napping && !root.portalOpen
                 source: root.nightMode
                     ? Qt.resolvedUrl("../assets/mascots/kuro-sleep.gif")
                     : Qt.resolvedUrl("../assets/mascots/kuro.gif")
+            }
+
+            Loader {
+                active: root.open && root.portalOpen
+                width: actionStack.width
+                height: actionStack.height
+                x: -parent.x
+                y: -parent.y
+                sourceComponent: KuroPortal {
+                    wizardSize: root.mascotSize
+                    onCancelled: if (root.portalOpen) root.service.cancel()
+                    onFailed: if (root.portalOpen) root.service.cancel()
+                    onCompleted: {
+                        if (root.open && root.portalOpen && root.service.finishPortal(root))
+                            root.open = false
+                    }
+                }
             }
 
             // Instância separada para começar do primeiro quadro mesmo à noite.
@@ -155,7 +176,7 @@ BarPopup {
                 readonly property bool shutdownRow: modelData.id === "shutdown"
                 readonly property bool spellTarget: root.casting && modelData.id === "lock"
                 readonly property bool sleepRow: modelData.id === "suspend"
-                opacity: (root.waving && !shutdownRow) || (root.casting && !spellTarget)
+                opacity: root.portalOpen ? 0.28 : (root.waving && !shutdownRow) || (root.casting && !spellTarget)
                          || (root.napping && !sleepRow) ? 0.42 : 1
 
                 readonly property bool armed:
@@ -361,7 +382,7 @@ BarPopup {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
 
-                    enabled: !root.casting && (!root.waving || row.shutdownRow)
+                    enabled: !root.portalOpen && !root.casting && (!root.waving || row.shutdownRow)
                              && (!root.napping || row.sleepRow)
                     onClicked: {
                         root.sleepError = ""
