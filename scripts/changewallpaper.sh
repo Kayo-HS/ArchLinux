@@ -49,7 +49,7 @@ gerar_cores() {
         fi
     fi
  
-    wal -i "$img" -n -q
+    wal -i "$img" -n -q -e
 }
  
 # Segundos que um vídeo novo precisa para aparecer antes de remover o antigo.

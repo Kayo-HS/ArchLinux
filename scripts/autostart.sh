@@ -1,18 +1,44 @@
 #!/bin/bash
-#  Chamado pelo hyprland.conf via:
-#    exec-once = ~/.config/archrice/scripts/autostart.sh
-#
-#  Re-aplica o último wallpaper (ou sorteia um) e inicia a barra.
 
+# ==============================
+# ARCHRICE - AUTOSTART
+# ==============================
+
+ARCHRICE="$HOME/.config/archrice"
 CACHE_WALL="$HOME/.cache/current_wallpaper"
-SCRIPT="$HOME/.config/archrice/scripts/changewallpaper.sh"
+SCRIPT="$ARCHRICE/scripts/changewallpaper.sh"
 
-# Comando que abre a sua barra (ajuste se você usa "qs -c NOME" ou "qs -p PASTA")
+# Wallpaper de emergência
+DEFAULT_WALL="$ARCHRICE/wallpapers/batman-black-judgment.3840x2160.mp4"
+
+# Quickshell
 BARRA=(qs)
 
-bash "$SCRIPT" "$HOME/.config/archrice/wallpapers/batman-black-judgment.3840x2160.mp4"
+# ==============================
+# RESTAURAR WALLPAPER
+# ==============================
 
-# Só depois das cores prontas, e sem abrir duas vezes
+WALLPAPER=""
+
+# Recupera o último wallpaper selecionado
+if [[ -s "$CACHE_WALL" ]]; then
+    WALLPAPER=$(<"$CACHE_WALL")
+fi
+
+# Caso o arquivo tenha sido removido ou não exista cache
+if [[ ! -f "$WALLPAPER" ]]; then
+    WALLPAPER="$DEFAULT_WALL"
+fi
+
+# Aplica o wallpaper e atualiza as cores
+if [[ -f "$WALLPAPER" ]]; then
+    bash "$SCRIPT" "$WALLPAPER"
+fi
+
+# ==============================
+# INICIAR QUICKSHELL
+# ==============================
+
 if ! pgrep -x 'qs|quickshell' &>/dev/null; then
     "${BARRA[@]}" >/dev/null 2>&1 &
     disown
