@@ -22,6 +22,7 @@ BarPopup {
     readonly property bool nightMode: nightClock.date.getHours() < wakeHour
     readonly property bool napping: service.sleepOwner === root
     property string sleepError: ""
+    readonly property bool masking: service.maskOwner === root
     readonly property bool portalOpen: service.portalOwner === root
 
     SystemClock {
@@ -56,8 +57,9 @@ BarPopup {
         waveError = ""
         sleepError = ""
         if (!open && (!service.farewellOwner || waving)
-                  && (!service.sleepOwner || napping)
-                  && (!service.portalOwner || portalOpen))
+                && (!service.sleepOwner || napping)
+                  && (!service.portalOwner || portalOpen)
+                  && (!service.maskOwner || masking))
             service.cancel()
     }
 
@@ -79,10 +81,22 @@ BarPopup {
 
             MascotWidget {
                 anchors.fill: parent
-                active: root.open && !root.waving && !root.casting && !root.napping && !root.portalOpen
+                active: root.open && !root.waving && !root.casting && !root.napping && !root.portalOpen && !root.masking
                 source: root.nightMode
                     ? Qt.resolvedUrl("../assets/mascots/kuro-sleep.gif")
                     : Qt.resolvedUrl("../assets/mascots/kuro.gif")
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: root.open && root.masking
+                sourceComponent: KuroMask {
+                    onFailed: if (root.masking) root.service.cancel()
+                    onVanished: {
+                        if (root.open && root.masking && root.service.finishMask(root))
+                            root.open = false
+                    }
+                }
             }
 
             Loader {
@@ -176,8 +190,9 @@ BarPopup {
                 readonly property bool shutdownRow: modelData.id === "shutdown"
                 readonly property bool spellTarget: root.casting && modelData.id === "lock"
                 readonly property bool sleepRow: modelData.id === "suspend"
+                readonly property bool logoutRow: modelData.id === "logout"
                 opacity: root.portalOpen ? 0.28 : (root.waving && !shutdownRow) || (root.casting && !spellTarget)
-                         || (root.napping && !sleepRow) ? 0.42 : 1
+                         || (root.masking && !logoutRow) || (root.napping && !sleepRow) ? 0.42 : 1
 
                 readonly property bool armed:
                     root.service.pending === modelData.id
@@ -292,7 +307,8 @@ BarPopup {
                     PopupText {
                         Layout.fillWidth: true
 
-                        text: row.sleepRow && root.napping ? "Cancelar suspensão"
+                        text: row.logoutRow && root.masking ? "Cancelar saída"
+                            : row.sleepRow && root.napping ? "Cancelar suspensão"
                             : row.sleepRow && root.sleepError ? root.sleepError
                             : row.shutdownRow && root.waving
                                 ? "Cancelar desligamento"
@@ -383,10 +399,11 @@ BarPopup {
                     cursorShape: Qt.PointingHandCursor
 
                     enabled: !root.portalOpen && !root.casting && (!root.waving || row.shutdownRow)
-                             && (!root.napping || row.sleepRow)
+                            && (!root.napping || row.sleepRow)
+                             && (!root.masking || row.logoutRow)
                     onClicked: {
                         root.sleepError = ""
-                        if (root.waving || root.napping) {
+                        if (root.waving || root.napping || root.masking) {
                             root.service.cancel()
                             return
                         }

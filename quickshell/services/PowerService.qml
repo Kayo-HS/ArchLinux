@@ -62,7 +62,7 @@ Scope {
 
     function request(action, owner) {
         if (spellTimer.running) return false
-        if (farewellOwner || sleepOwner || portalOwner) return false
+        if (farewellOwner || sleepOwner || portalOwner || maskOwner) return false
         if (action.confirm && pending !== action.id) {
             pending = action.id
             confirmTimer.restart()
@@ -77,6 +77,12 @@ Scope {
                 String(spellTimer.interval / 1000)].concat(action.command))
             spellOwner = owner
             spellTimer.start()
+            return false
+        }
+        if (action.id === "logout") {
+            if (!owner || !owner.open) return false
+            maskOwner = owner
+            maskTimeout.start()
             return false
         }
         if (action.id === "reboot") {
@@ -94,6 +100,22 @@ Scope {
             if (owner && owner.open) farewellOwner = owner
             return false
         }
+        Quickshell.execDetached(action.command)
+        return true
+    }
+
+    property var maskOwner: null
+    Timer {
+        id: maskTimeout
+        interval: 8000
+        onTriggered: if (root.maskOwner) root.cancel()
+    }
+
+    function finishMask(owner) {
+        if (!owner || maskOwner !== owner || !owner.open) return false
+        const action = actions.find(a => a.id === "logout")
+        cancel()
+        if (!action) return false
         Quickshell.execDetached(action.command)
         return true
     }
@@ -137,6 +159,8 @@ Scope {
     }
 
     function cancel() {
+        maskTimeout.stop()
+        maskOwner = null
         portalTimeout.stop()
         portalOwner = null
         sleepOwner = null
