@@ -5,6 +5,7 @@ import "../services"
 Item {
     id: root
     required property var service
+    readonly property bool lookAway: input.activeFocus || input.length > 0
     width: 380
     height: 118
 

@@ -42,6 +42,13 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 12
         scale: Math.min(1.25, page.width / 565, page.height / 730)
+        KuroPrivacy {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 94
+            height: 94
+            sprite: Qt.resolvedUrl("assets/kuro.gif")
+            lookAway: password.activeFocus || password.length > 0 || page.busy
+        }
         LoginClock {
             anchors.horizontalCenter: parent.horizontalCenter
             foreground: page.ink

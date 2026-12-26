@@ -42,4 +42,6 @@ fi
 if ! pgrep -x 'qs|quickshell' &>/dev/null; then
     "${BARRA[@]}" >/dev/null 2>&1 &
     disown
+    qs -p "$HOME/.config/archrice/quickshell/kuro-wake.qml" >/dev/null 2>&1 &
+    disown
 fi
