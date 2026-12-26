@@ -1,0 +1,10 @@
+[Unit]
+Description=Canal local do tema Archrice
+[Socket]
+ListenStream=/run/archrice-sync.sock
+SocketMode=0600
+SocketUser=OWNER_UID
+Accept=yes
+MaxConnections=1
+[Install]
+WantedBy=sockets.target
