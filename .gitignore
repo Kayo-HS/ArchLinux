@@ -1,2 +1,10 @@
 wallpapers/
 *.backup
+
+# Backups
+*.bak
+*.bak.*
+
+# Python
+__pycache__/
+*.pyc
