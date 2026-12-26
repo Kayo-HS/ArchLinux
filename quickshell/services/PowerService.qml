@@ -62,7 +62,7 @@ Scope {
 
     function request(action, owner) {
         if (spellTimer.running) return false
-        if (farewellOwner) return false
+        if (farewellOwner || sleepOwner) return false
         if (action.confirm && pending !== action.id) {
             pending = action.id
             confirmTimer.restart()
@@ -79,10 +79,26 @@ Scope {
             spellTimer.start()
             return false
         }
+        if (action.id === "suspend") {
+            if (!owner || !owner.open) return false
+            sleepOwner = owner
+            return false
+        }
         if (action.id === "shutdown") {
             if (owner && owner.open) farewellOwner = owner
             return false
         }
+        Quickshell.execDetached(action.command)
+        return true
+    }
+
+    property var sleepOwner: null
+
+    function finishSleep(owner) {
+        if (!owner || sleepOwner !== owner || !owner.open) return false
+        const action = actions.find(a => a.id === "suspend")
+        cancel()
+        if (!action) return false
         Quickshell.execDetached(action.command)
         return true
     }
@@ -99,6 +115,7 @@ Scope {
     }
 
     function cancel() {
+        sleepOwner = null
         farewellOwner = null
         pending = ""
         confirmTimer.stop()

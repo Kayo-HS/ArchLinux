@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import "../services"
 import "../widgets"
@@ -17,6 +18,27 @@ BarPopup {
     readonly property bool waving: service.farewellOwner === root
     readonly property bool casting: service.spellOwner === root
     property string waveError: ""
+    readonly property int wakeHour: 6
+    readonly property bool nightMode: nightClock.date.getHours() < wakeHour
+    readonly property bool napping: service.sleepOwner === root
+    property string sleepError: ""
+
+    SystemClock {
+        id: nightClock
+        precision: SystemClock.Minutes
+    }
+
+    function abortSleep() {
+        if (!napping) return
+        service.cancel()
+        sleepError = "Falha no GIF. Tente de novo"
+    }
+
+    Timer {
+        interval: 8000
+        running: root.napping
+        onTriggered: root.abortSleep()
+    }
 
     Timer {
         interval: 9000
@@ -31,7 +53,9 @@ BarPopup {
 
     onOpenChanged: {
         waveError = ""
-        if (!open && (!service.farewellOwner || waving))
+        sleepError = ""
+        if (!open && (!service.farewellOwner || waving)
+                  && (!service.sleepOwner || napping))
             service.cancel()
     }
 
@@ -51,7 +75,32 @@ BarPopup {
 
             MascotWidget {
                 anchors.fill: parent
-                active: root.open && !root.waving && !root.casting
+                active: root.open && !root.waving && !root.casting && !root.napping
+                source: root.nightMode
+                    ? Qt.resolvedUrl("../assets/mascots/kuro-sleep.gif")
+                    : Qt.resolvedUrl("../assets/mascots/kuro.gif")
+            }
+
+            // Instância separada para começar do primeiro quadro mesmo à noite.
+            Loader {
+                anchors.fill: parent
+                active: root.open && root.napping
+                sourceComponent: AnimatedImage {
+                    source: Qt.resolvedUrl("../assets/mascots/kuro-sleep.gif")
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectFit
+                    mipmap: true
+                    loops: 1
+                    onStatusChanged: if (status === Image.Error) root.abortSleep()
+                    onFinished: {
+                        if (!root.open || !root.napping) return
+                        if (status !== Image.Ready || frameCount < 2) {
+                            root.abortSleep()
+                            return
+                        }
+                        if (root.service.finishSleep(root)) root.open = false
+                    }
+                }
             }
 
             Loader {
@@ -105,7 +154,9 @@ BarPopup {
 
                 readonly property bool shutdownRow: modelData.id === "shutdown"
                 readonly property bool spellTarget: root.casting && modelData.id === "lock"
-                opacity: (root.waving && !shutdownRow) || (root.casting && !spellTarget) ? 0.42 : 1
+                readonly property bool sleepRow: modelData.id === "suspend"
+                opacity: (root.waving && !shutdownRow) || (root.casting && !spellTarget)
+                         || (root.napping && !sleepRow) ? 0.42 : 1
 
                 readonly property bool armed:
                     root.service.pending === modelData.id
@@ -220,7 +271,9 @@ BarPopup {
                     PopupText {
                         Layout.fillWidth: true
 
-                        text: row.shutdownRow && root.waving
+                        text: row.sleepRow && root.napping ? "Cancelar suspensão"
+                            : row.sleepRow && root.sleepError ? root.sleepError
+                            : row.shutdownRow && root.waving
                                 ? "Cancelar desligamento"
                                 : row.shutdownRow && root.waveError
                                     ? root.waveError : row.modelData.label
@@ -309,8 +362,10 @@ BarPopup {
                     cursorShape: Qt.PointingHandCursor
 
                     enabled: !root.casting && (!root.waving || row.shutdownRow)
+                             && (!root.napping || row.sleepRow)
                     onClicked: {
-                        if (root.waving) {
+                        root.sleepError = ""
+                        if (root.waving || root.napping) {
                             root.service.cancel()
                             return
                         }
