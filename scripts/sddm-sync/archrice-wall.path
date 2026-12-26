@@ -1,0 +1,7 @@
+[Unit]
+Description=Observar wallpaper e Pywal
+[Path]
+PathChanged=%h/.cache/current_wallpaper
+PathChanged=%h/.cache/wal/colors.json
+[Install]
+WantedBy=default.target

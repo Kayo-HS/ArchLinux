@@ -1,0 +1,8 @@
+[Unit]
+Description=Preparar wallpaper e paleta do SDDM
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I %h/.local/lib/archrice-sync/send.py
+Nice=10
+TimeoutStartSec=90
+NoNewPrivileges=yes

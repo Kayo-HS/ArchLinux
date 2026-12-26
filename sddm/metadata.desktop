@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=Archrice
+Description=Login do Archrice
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=archrice
+Theme-API=2.0
+QtVersion=6
