@@ -49,7 +49,8 @@ Scope {
         actions.filter(a => a.id !== "lock" || lockAvailable)
 
     // Devolve true quando a ação foi executada (o popup pode fechar)
-    function request(action) {
+    function request(action, owner) {
+        if (farewellOwner) return false
         if (action.confirm && pending !== action.id) {
             pending = action.id
             confirmTimer.restart()
@@ -57,11 +58,27 @@ Scope {
         }
 
         cancel()
+        if (action.id === "shutdown") {
+            if (owner && owner.open) farewellOwner = owner
+            return false
+        }
+        Quickshell.execDetached(action.command)
+        return true
+    }
+
+    property var farewellOwner: null
+
+    function finishFarewell(owner) {
+        if (!owner || farewellOwner !== owner || !owner.open) return false
+        const action = actions.find(a => a.id === "shutdown")
+        cancel()
+        if (!action) return false
         Quickshell.execDetached(action.command)
         return true
     }
 
     function cancel() {
+        farewellOwner = null
         pending = ""
         confirmTimer.stop()
     }
