@@ -49,7 +49,19 @@ Scope {
         actions.filter(a => a.id !== "lock" || lockAvailable)
 
     // Devolve true quando a ação foi executada (o popup pode fechar)
+    property var spellOwner: null
+    Timer {
+        id: spellTimer
+        interval: 1150
+        onTriggered: {
+            const popup = root.spellOwner
+            root.spellOwner = null
+            if (popup && popup.open) popup.open = false
+        }
+    }
+
     function request(action, owner) {
+        if (spellTimer.running) return false
         if (farewellOwner) return false
         if (action.confirm && pending !== action.id) {
             pending = action.id
@@ -58,6 +70,15 @@ Scope {
         }
 
         cancel()
+        if (action.id === "lock" && owner && owner.open) {
+            // O processo destacado independe do popup e da reprodução do GIF.
+            Quickshell.execDetached(["/usr/bin/bash", "-c",
+                'sleep "$1"; shift; exec "$@"', "kuro-lock",
+                String(spellTimer.interval / 1000)].concat(action.command))
+            spellOwner = owner
+            spellTimer.start()
+            return false
+        }
         if (action.id === "shutdown") {
             if (owner && owner.open) farewellOwner = owner
             return false

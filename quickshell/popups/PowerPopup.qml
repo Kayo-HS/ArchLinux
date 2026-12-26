@@ -15,6 +15,7 @@ BarPopup {
     implicitHeight: 74 + service.visibleActions.length * 62 + mascotSize + 8
 
     readonly property bool waving: service.farewellOwner === root
+    readonly property bool casting: service.spellOwner === root
     property string waveError: ""
 
     Timer {
@@ -50,7 +51,18 @@ BarPopup {
 
             MascotWidget {
                 anchors.fill: parent
-                active: root.open && !root.waving
+                active: root.open && !root.waving && !root.casting
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: root.open && root.casting
+                sourceComponent: AnimatedImage {
+                    source: Qt.resolvedUrl("../assets/mascots/kuro-cast.gif")
+                    fillMode: Image.PreserveAspectFit
+                    mipmap: true
+                    loops: 1
+                }
             }
 
             Loader {
@@ -92,7 +104,8 @@ BarPopup {
                 required property var modelData
 
                 readonly property bool shutdownRow: modelData.id === "shutdown"
-                opacity: root.waving && !shutdownRow ? 0.42 : 1
+                readonly property bool spellTarget: root.casting && modelData.id === "lock"
+                opacity: (root.waving && !shutdownRow) || (root.casting && !spellTarget) ? 0.42 : 1
 
                 readonly property bool armed:
                     root.service.pending === modelData.id
@@ -141,7 +154,18 @@ BarPopup {
                     ColorAnimation { duration: 180 }
                 }
 
+                Loader {
+                    anchors.fill: parent
+                    z: 2
+                    active: row.spellTarget
+                    sourceComponent: LockChains {
+                        accent: Theme.accent
+                        surface: Theme.surface
+                    }
+                }
+
                 RowLayout {
+                    opacity: row.spellTarget ? 0.28 : 1
                     anchors.fill: parent
                     anchors.leftMargin: 10
                     anchors.rightMargin: 16
@@ -284,7 +308,7 @@ BarPopup {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
 
-                    enabled: !root.waving || row.shutdownRow
+                    enabled: !root.casting && (!root.waving || row.shutdownRow)
                     onClicked: {
                         if (root.waving) {
                             root.service.cancel()
