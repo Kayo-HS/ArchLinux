@@ -8,11 +8,29 @@ BarPopup {
 
     title: "Energia"
 
+    readonly property int mascotSize: 110
+    readonly property int splitAt: 0
+
     implicitWidth: 360
-    implicitHeight: 74 + service.visibleActions.length * 62
+    implicitHeight: 74 + service.visibleActions.length * 62 + mascotSize + 8
+
+    readonly property bool waving: service.farewellOwner === root
+    property string waveError: ""
+
+    Timer {
+        interval: 9000
+        running: root.waving
+        onTriggered: {
+            if (root.waving) {
+                root.service.cancel()
+                root.waveError = "Aceno indisponível. Desligamento cancelado."
+            }
+        }
+    }
 
     onOpenChanged: {
-        if (!open)
+        waveError = ""
+        if (!open && (!service.farewellOwner || waving))
             service.cancel()
     }
 
@@ -21,12 +39,60 @@ BarPopup {
         spacing: 8
 
         Repeater {
-            model: root.service.visibleActions
+            model: root.service.visibleActions.slice(0, root.splitAt)
+            delegate: actionRow
+        }
 
-            delegate: Rectangle {
+        Item {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: root.mascotSize
+            Layout.preferredHeight: root.mascotSize
+
+            MascotWidget {
+                anchors.fill: parent
+                active: root.open && !root.waving
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: root.open && root.waving
+                sourceComponent: AnimatedImage {
+                    source: Qt.resolvedUrl("../assets/mascots/kuro-wave.gif")
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectFit
+                    mipmap: true
+                    loops: 1
+                    onFinished: {
+                        if (status === Image.Ready && frameCount > 1
+                                && root.open && root.waving
+                                && root.service.finishFarewell(root))
+                            root.open = false
+                    }
+                    onStatusChanged: {
+                        if (status === Image.Error && root.waving) {
+                            root.service.cancel()
+                            root.waveError = "GIF ausente. Desligamento cancelado."
+                        }
+                    }
+                }
+            }
+        }
+
+        Repeater {
+            model: root.service.visibleActions.slice(root.splitAt)
+            delegate: actionRow
+        }
+
+        Component {
+            id: actionRow
+
+            Rectangle {
                 id: row
 
                 required property var modelData
+
+                readonly property bool shutdownRow: modelData.id === "shutdown"
+                opacity: root.waving && !shutdownRow ? 0.42 : 1
 
                 readonly property bool armed:
                     root.service.pending === modelData.id
@@ -130,7 +196,11 @@ BarPopup {
                     PopupText {
                         Layout.fillWidth: true
 
-                        text: row.modelData.label
+                        text: row.shutdownRow && root.waving
+                                ? "Cancelar desligamento"
+                                : row.shutdownRow && root.waveError
+                                    ? root.waveError : row.modelData.label
+                            elide: Text.ElideRight
 
                         font.pixelSize: 14
                         font.weight: Font.Medium
@@ -214,8 +284,14 @@ BarPopup {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
 
+                    enabled: !root.waving || row.shutdownRow
                     onClicked: {
-                        if (root.service.request(row.modelData))
+                        if (root.waving) {
+                            root.service.cancel()
+                            return
+                        }
+                        root.waveError = ""
+                        if (root.service.request(row.modelData, root))
                             root.open = false
                     }
                 }
