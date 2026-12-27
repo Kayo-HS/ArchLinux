@@ -8,3 +8,5 @@ wallpapers/
 # Python
 __pycache__/
 *.pyc
+
+/docs/AUDIT.md
